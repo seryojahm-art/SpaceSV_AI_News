@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthor() {
+      return request.auth != null && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+    }
+
+    match /plans/{planId} {
+      allow read, create, update, delete: if isAuthor();
+    }
+
+    match /news/{newsId} {
+      allow read: if resource.data.status == 'published' || isAuthor();
+      allow create, update, delete: if isAuthor();
+    }
+  }
+}

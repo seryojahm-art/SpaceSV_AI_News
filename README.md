@@ -1,80 +1,72 @@
-# SpaceSV AI News — starter project
+# SpaceSV AI News
 
-A trilingual public news page and a protected author workspace for preparing and publishing **approved, public SpaceSV update announcements**. This project uses its own Firebase project and does not modify the main SpaceSV app.
+Trilingual public news site for approved public SpaceSV update announcements, plus a private author workspace.
 
 ## Included
 
-- Redesigned public page with a dark AI/technology visual theme and responsive mobile layout.
-- Public page has no author/admin link in its navigation.
-- Author workspace at `/admin.html`, marked `noindex` and protected by Firebase email/password authentication plus an explicit owner UID check.
-- Russian, Armenian, and English public news.
-- Private `plans` collection for unpublished notes; public `news` collection for approved announcements.
-- Cloudflare Pages API routes for AI text and concept-image generation. Provider keys stay in Cloudflare secrets, not browser code.
-- Generated text and images remain drafts until the author explicitly approves publication.
-- The main `index.html` includes its theme CSS inline so Android local-file previews can show the design even when the separate stylesheet is not resolved. `styles.css` is also used by the author page.
+- Public site in Russian, Armenian, and English.
+- Private author workspace at `/admin.html`; no public admin link.
+- Firebase email/password login with an explicit owner UID check.
+- Private Firestore `plans` and public `news` collections.
+- Worker API routes for AI text and concept-image generation.
+- AI output remains a draft until the owner reviews and publishes it.
 
-## 1. Create a separate Firebase project
+## Deploy on Cloudflare Workers
 
-1. Open https://console.firebase.google.com/ and create a project named `spacesv-ai-news` (or another name).
-2. Add a Web App and copy its Firebase configuration into `firebase-config.js`.
-3. In **Authentication → Sign-in method**, enable **Email/Password**.
-4. In **Authentication → Users**, create only your author account. Do not enable public sign-up.
-5. Copy the author's UID.
-6. Paste that UID into `ADMIN_UID` in `firebase-config.js`.
-7. Replace `REPLACE_WITH_ADMIN_UID` in both `firestore.rules` and `storage.rules` with the same UID.
-8. Create a Cloud Firestore database and publish `firestore.rules` in its Rules tab.
-9. Enable Firebase Storage and publish `storage.rules` in its Rules tab.
+This repository is configured for **Workers with Static Assets** and uses the `workers.dev` hostname.
 
-The Firebase web config is intended to be visible in a browser. Firebase Security Rules and the owner UID check protect the data. Never put service-account JSON, private keys, or AI provider keys into `firebase-config.js`.
+Connect this GitHub repository in Cloudflare Workers Builds:
+- Build command: leave empty.
+- Deploy command: `npx wrangler deploy`.
+- Preview command: leave empty unless required by the dashboard.
 
-## 2. Upload to GitHub and publish with Cloudflare Pages
+The `wrangler.toml` serves only the `public/` directory as website assets. Backend code and Firebase rules stay outside that public directory.
 
-1. Create a GitHub repository. A private repository is recommended.
-2. Extract this ZIP and upload **all contents inside the `SpaceSV_AI_News` folder**, preserving the `functions/api/` folder structure. `index.html` must be at the repository root.
-3. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git** and select the repository.
-4. Framework preset: **None**. Build command: leave empty. Build output directory: `/` (or `.` if Cloudflare requests a relative directory).
-5. Deploy the site.
+## Configure Firebase (separate project)
 
-Do not treat opening `index.html` with Android's `content://` preview as the deployed website. The public page's styling is embedded, but Firebase data and Cloudflare API routes require the hosted site.
+Create a separate Firebase project for SpaceSV AI News. Do not reuse the main SpaceSV app database.
 
-## 3. Add Cloudflare environment variables / secrets
+1. Add a Firebase Web App and copy its configuration into `public/firebase-config.js`.
+2. Enable Authentication → Email/Password.
+3. Create the owner's account in Firebase Authentication. Do not enable public sign-up.
+4. Copy the owner's UID into `ADMIN_UID` in `public/firebase-config.js`, `firestore.rules`, and `storage.rules`.
+5. Create Firestore and publish `firestore.rules`.
+6. Enable Firebase Storage and publish `storage.rules`.
 
-In the Pages project, open **Settings → Variables and Secrets**. Add these for Production:
+The Firebase web config is intended to be visible in a browser; it is not a password. Never put service-account JSON, private keys, or AI provider keys in `public/firebase-config.js`.
 
-Firebase admin verification:
+## Configure Cloudflare secrets
 
-- `FIREBASE_API_KEY` — Web API key from the separate Firebase project.
-- `FIREBASE_PROJECT_ID` — project ID from that Firebase project.
-- `ADMIN_UID` — the author's Firebase Authentication UID.
+In the Worker project open Settings → Variables and Secrets. Add these for Production:
 
-AI text generation (OpenAI-compatible Chat Completions endpoint):
+- `FIREBASE_API_KEY`
+- `FIREBASE_PROJECT_ID`
+- `ADMIN_UID`
+- `AI_API_BASE_URL`
+- `AI_API_KEY` (store as a Secret)
+- `AI_MODEL`
+- `IMAGE_API_BASE_URL`
+- `IMAGE_API_KEY` (store as a Secret)
+- `IMAGE_MODEL`
 
-- `AI_API_BASE_URL` — provider API base URL, without a trailing slash.
-- `AI_API_KEY` — store as a **secret**.
-- `AI_MODEL` — exact model ID provided by the chosen provider.
+The AI provider must support OpenAI-compatible `/chat/completions` and `/images/generations` endpoints. Use the exact base URL and model identifiers from the provider. Free quotas and pricing depend on the provider.
 
-AI image generation (OpenAI-compatible Images endpoint):
+After configuring Firebase and the Cloudflare variables, redeploy the Worker.
 
-- `IMAGE_API_BASE_URL` — provider API base URL, without a trailing slash.
-- `IMAGE_API_KEY` — store as a **secret**.
-- `IMAGE_MODEL` — exact model ID provided by the chosen provider.
+## Owner workflow
 
-The selected provider must support `/chat/completions` and `/images/generations` in the expected compatible format. Free quotas and availability depend on the provider and can change. Redeploy after adding settings.
-
-## 4. Author workflow
-
-1. Open `/admin.html` on the deployed site.
-2. Sign in with the author account created in Firebase Authentication.
-3. Enter a public-safe plan for a future SpaceSV feature and save it. Do not enter secrets or confidential development details.
-4. Ask the AI to prepare the announcement and a concept illustration.
-5. Review and edit the Russian copy, translations, and image.
+1. Open `https://spacesvai.seryojahm.workers.dev/admin.html`.
+2. Sign in with the Firebase owner account.
+3. Enter a public-safe description of a planned SpaceSV feature and save it.
+4. Ask the AI to prepare the news draft and an illustrative concept image.
+5. Review the Russian, Armenian, and English versions.
 6. Publish only after approval.
 
-The public navigation does not show the author page. The `/admin.html` route is still technically addressable, but it shows only a login form to visitors. The actual data and generation actions are protected by Firebase Security Rules and server-side owner verification. `robots.txt` and `_headers` discourage indexing; they are not security controls by themselves.
+Do not enter passwords, API keys, private account IDs, or confidential development details into news plans. Generated illustrations are concepts, not proof that a feature has already shipped.
 
-## Important safeguards and current limitations
+## Limitations
 
-- The AI must use only the plan supplied by the author and must not invent features, release dates, or availability.
-- Generated images are concept illustrations, not screenshots or proof that a feature is already implemented.
-- The initial release does not automatically post to Telegram or Discord.
-- A free AI API is not guaranteed; usage limits and pricing are set by the provider.
+- Firebase config and owner UID must be filled in before owner login, saving plans, and publishing work.
+- AI provider secrets and model IDs must be configured in Cloudflare before AI generation works.
+- Provider availability, quotas, and pricing are determined by the provider.
+- Telegram and Discord auto-posting are not included.

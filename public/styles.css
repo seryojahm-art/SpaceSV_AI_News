@@ -166,3 +166,23 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .health-state.online{color:#83e8bf}.health-state.offline{color:#ff9eac}
 .site-health-footnote{font-size:9px;color:var(--muted);margin:12px 0 0}
 @media(max-width:680px){.site-health-panel{padding:17px}.site-health-head{align-items:stretch;flex-direction:column}.site-health-head button{width:100%}.site-health-results{grid-template-columns:1fr}}
+
+/* Author writing tools: local draft backup and live multilingual preview */
+.author-draft-tools{margin:0 0 18px;padding:22px}
+.author-draft-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.author-draft-head h2{font-size:19px;margin:8px 0 4px;color:#f0f5ff}
+.author-draft-head .muted{margin:0;max-width:620px}
+.author-draft-actions{display:flex;gap:8px;flex-wrap:wrap}
+.author-draft-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.author-draft-counts>div{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(7,14,29,.5)}
+.author-draft-counts span,.author-draft-counts b{display:block;overflow-wrap:anywhere}
+.author-draft-counts span{font-size:8px;color:var(--muted);text-transform:capitalize}
+.author-draft-counts b{font-size:13px;color:#e8faff;margin-top:5px}
+.author-preview-card{padding:17px;border:1px solid rgba(111,205,230,.2);border-radius:13px;background:linear-gradient(135deg,rgba(20,42,75,.62),rgba(25,24,59,.56))}
+.author-preview-card h3{font-size:17px;line-height:1.4;color:#f1f7ff;margin:10px 0}
+.author-preview-card p{font-size:11px;line-height:1.75;color:#c5d3e7;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.author-preview-translations{display:flex;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.author-preview-translations span{font-size:9px;color:#a9d9e5}
+.author-draft-status{font-size:9px;color:#80dcbf;margin:11px 0 0}
+.author-draft-status.is-error{color:#ff9eac}
+@media(max-width:680px){.author-draft-tools{padding:17px}.author-draft-head{flex-direction:column}.author-draft-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.author-draft-actions button{width:100%}.author-draft-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}

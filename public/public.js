@@ -8,7 +8,7 @@ const words = {
 };
 
 const savedLanguage = localStorage.getItem('ssv_news_lang');
-let language = ['ru','hy','en'].includes(savedLanguage) ? savedLanguage : 'ru';
+let language = ['ru','hy','en','zh','ja','kk','ky','id','hi','sw'].includes(savedLanguage) ? savedLanguage : 'ru';
 const langSelect = document.getElementById('languageSelect');
 const grid = document.getElementById('newsGrid');
 let lastNews = [];
@@ -47,8 +47,8 @@ function render(items) {
     return;
   }
   grid.innerHTML = items.map(item => {
-    const title = item[`title_${language}`] || item.title_ru || 'SpaceSV update';
-    const summary = item[`summary_${language}`] || item.summary_ru || '';
+    const title = item[`title_${language}`] || item.title_en || item.title_ru || 'SpaceSV update';
+    const summary = item[`summary_${language}`] || item.summary_en || item.summary_ru || '';
     const type = item.kind === 'released' ? words[language].released : words[language].planned;
     const image = item.imageUrl ? `<img class="news-image" src="${escapeAttr(item.imageUrl)}" alt="${escapeAttr(title)}" loading="lazy">` : '<div class="news-image" aria-hidden="true"></div>';
     return `<article class="news-card">${image}<div class="news-card-content"><div class="news-meta"><span class="news-tag">${type}</span><span>${formatDate(item.publishedAt)}</span></div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(summary)}</p></div></article>`;

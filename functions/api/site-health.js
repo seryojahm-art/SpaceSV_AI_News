@@ -2,6 +2,7 @@ import { json, requireAdmin } from './_auth.js';
 
 const TARGETS = [
   { id: 'spacesv', name: 'SpaceSV — основной сайт', url: 'https://spacesv.pages.dev/' },
+  { id: 'spacesvWorker', name: 'SpaceSV — браузерная версия', url: 'https://spacesv.seryojahm.workers.dev/' },
   { id: 'lovable', name: 'SpaceSV — Lovable', url: 'https://spacesv.lovable.app/' },
   { id: 'aiNews', name: 'SpaceSV — новостной центр', url: 'https://spacesvai.seryojahm.workers.dev/' }
 ];

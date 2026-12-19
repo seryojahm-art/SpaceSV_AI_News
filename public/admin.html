@@ -33,7 +33,7 @@
 
     <section id="adminPanel" class="admin-layout hidden">
       <div class="admin-heading">
-        <div><div class="eyebrow">AUTHOR WORKSPACE</div><h1>Создать публикацию</h1><p class="muted">Введи свой текст. ИИ подберёт к нему концептуальную иллюстрацию. Публикация — только после твоего подтверждения.</p></div>
+        <div><div class="eyebrow">AUTHOR WORKSPACE</div><h1>Создать публикацию</h1><p class="muted">Введи текст, найди подходящую фотографию из открытой медиатеки и опубликуй новость после проверки.</p></div>
         <span class="secure-pill">🔒 Закрытый доступ</span>
       </div>
       <div class="admin-columns">
@@ -42,19 +42,19 @@
           <form id="newsForm" class="stack-form">
             <label>Заголовок<input id="newsTitle" maxlength="140" required placeholder="Например: Новая карта звёзд в SpaceSV"></label>
             <label>Текст новости<textarea id="newsBody" rows="9" required maxlength="5000" placeholder="Напиши новость своими словами…"></textarea></label>
-            <button id="imageButton" class="primary-button full-button" type="button">Создать изображение ИИ <span>✦</span></button>
+            <button id="imageButton" class="primary-button full-button" type="button">Найти разрешённое фото <span>✦</span></button>
           </form>
           <div id="generationMessage" class="form-message" role="status"></div>
         </section>
 
         <section class="panel-card preview-panel">
           <div class="panel-title"><span class="step-number">02</span><div><h2>Предпросмотр</h2><p>Проверь изображение до публикации.</p></div></div>
-          <div class="ai-status"><span class="status-dot"></span><div><b>ИИ-иллюстрация</b><small id="aiStatusText">Проверяем подключение…</small></div></div>
-          <div id="imagePreview" class="image-preview"><span>Здесь появится изображение к твоей новости.</span></div>
+          <div class="ai-status"><span class="status-dot"></span><div><b>Фото из открытой медиатеки</b><small id="aiStatusText">Проверяем подключение…</small></div></div>
+          <div id="imagePreview" class="image-preview"><span>Здесь появится найденное фото.</span></div><a id="imageAttribution" class="tiny-note" target="_blank" rel="noopener noreferrer"></a>
           <label class="upload-label">Или загрузить свою картинку<input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
         </section>
       </div>
-      <div class="publish-dock"><div class="publish-dock-copy"><b>Готово к публикации?</b><span>Сначала создай или загрузи изображение, затем подтверди публикацию.</span><div id="publishMessage" class="form-message" role="status"></div></div><button id="publishButton" class="publish-button" type="button" disabled>Опубликовать новость <span>↗</span></button></div>
+      <div class="publish-dock"><div class="publish-dock-copy"><b>Готово к публикации?</b><span>Сначала найди фото с разрешённой лицензией, затем нажми «Опубликовать».</span><div id="publishMessage" class="form-message" role="status"></div></div><button id="publishButton" class="publish-button" type="button" disabled>Опубликовать новость <span>↗</span></button></div>
     </section>
   </main>
   <script type="module" src="./admin.js?v=20261219-2"></script>

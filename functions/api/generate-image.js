@@ -5,13 +5,15 @@ export async function onRequestPost({ request, env }) {
   if (!env.IMAGE_API_BASE_URL || !env.IMAGE_API_KEY || !env.IMAGE_MODEL) return json({ error: 'Генерация изображений ещё не подключена. Добавь IMAGE_API_BASE_URL, IMAGE_API_KEY и IMAGE_MODEL в Cloudflare.' }, 503);
   let input;
   try { input = await request.json(); } catch { return json({ error: 'Некорректный запрос.' }, 400); }
-  const prompt = typeof input?.prompt === 'string' ? input.prompt.trim().slice(0,3000) : '';
-  if (!prompt) return json({ error: 'Не найдено описание иллюстрации.' }, 400);
+  const title = typeof input?.title === 'string' ? input.title.trim().slice(0,140) : '';
+  const text = typeof input?.text === 'string' ? input.text.trim().slice(0,5000) : '';
+  if (!title || !text) return json({ error: 'Добавь заголовок и текст новости.' }, 400);
+  const prompt = `Create one high-quality, realistic editorial illustration that visually represents this SpaceSV astronomy news. Headline: ${title}. News content: ${text}. Infer the central visual subject from the supplied news and depict it accurately. Cinematic scientific astronomy photography style, detailed, clean composition, deep space atmosphere. No words, no captions, no logos, no fake app interface, no claims beyond the supplied text.`;
   const base = env.IMAGE_API_BASE_URL.replace(/\/$/, '');
   try {
     const response = await fetch(`${base}/images/generations`, {
       method: 'POST', headers: { 'Authorization': `Bearer ${env.IMAGE_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: env.IMAGE_MODEL, prompt: `${prompt}. This is a conceptual illustration of a planned feature, not a real screenshot of released software. No text, no interface labels, no fake product claims.`, size: '1024x1024', n: 1, response_format: 'b64_json' })
+      body: JSON.stringify({ model: env.IMAGE_MODEL, prompt, size: '1024x1024', n: 1, response_format: 'b64_json' })
     });
     const payload = await response.json();
     if (!response.ok) return json({ error: payload.error?.message || `Image provider returned HTTP ${response.status}.` }, 502);

@@ -6,7 +6,7 @@ import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstat
 
 const $=id=>document.getElementById(id);
 const loginPanel=$('loginPanel'),adminPanel=$('adminPanel');
-let auth,db,storage,currentUser=null,imageDataUrl=null,imageReady=false;
+let auth,db,storage,currentUser=null,imageDataUrl=null,imageReady=true;
 function message(id,text,error=false){$(id).textContent=text;$(id).style.color=error?'#ff9caa':'#73e0eb';}
 function ensureConfigured(){if(!firebaseConfigured){message('loginMessage','Сначала настрой firebase-config.js и правила Firebase.',true);$('loginForm').querySelector('button').disabled=true;return false;}return true;}
 if(ensureConfigured()){
@@ -24,14 +24,18 @@ function friendlyError(e){if(e.code==='auth/invalid-credential')return'Неве�
 $('imageButton').addEventListener('click',async()=>{
  const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim();
  if(!title||!body){message('generationMessage','Сначала введи заголовок и текст новости.',true);return;}
- if(!currentUser||!imageReady){message('generationMessage','Генерация изображений пока не подключена в Cloudflare.',true);return;}
- const btn=$('imageButton');btn.disabled=true;message('generationMessage','ИИ анализирует новость и создаёт подходящую иллюстрацию…');
+ if(!currentUser){message('generationMessage','Сначала войди в аккаунт автора.',true);return;}
+ const btn=$('imageButton');btn.disabled=true;message('generationMessage','Ищем подходящее фото с разрешённой лицензией…');
  try{
   const token=await currentUser.getIdToken();
-  const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({title,text:body})});
-  const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось создать изображение.');
-  imageDataUrl=data.dataUrl||data.url||null;if(!imageDataUrl)throw new Error('Сервис не вернул изображение.');
-  showImage(imageDataUrl);$('publishButton').disabled=false;message('generationMessage','Изображение готово. Проверь его и нажми «Опубликовать», когда будешь готов.');
+  const res=await fetch('/api/search-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({title,text:body})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось найти фотографию.');
+  imageDataUrl=data.url;
+  showImage(imageDataUrl);
+  $('imageAttribution').textContent=`Источник: Wikimedia Commons · ${data.license} · ${data.artist||'Автор не указан'}`;
+  $('imageAttribution').href=data.pageUrl;
+  $('publishButton').disabled=false;
+  message('generationMessage','Фото найдено. Теперь нажми «Опубликовать новость».');
  }catch(err){message('generationMessage',err.message,true);}finally{btn.disabled=false;}
 });
 $('imageUpload').addEventListener('change',e=>{
@@ -45,7 +49,7 @@ $('publishButton').addEventListener('click',async()=>{
  if(!currentUser)return;
  const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim();
  if(!title||!body){message('publishMessage','Заполни заголовок и текст новости.',true);return;}
- if(!imageDataUrl){message('publishMessage','Сначала создай или загрузи изображение.',true);return;}
+ if(!imageDataUrl){message('publishMessage','Сначала найди фото или загрузи своё.',true);return;}
  const btn=$('publishButton');btn.disabled=true;message('publishMessage','Публикуем новость…');
  try{
   let imageUrl=imageDataUrl;
@@ -53,11 +57,11 @@ $('publishButton').addEventListener('click',async()=>{
    const path=`newsImages/${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
    const imageRef=ref(storage,path);await uploadString(imageRef,imageDataUrl,'data_url');imageUrl=await getDownloadURL(imageRef);
   }
-  const record={status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:title,summary_en:body.slice(0,240),body_en:body,title_hy:title,summary_hy:body.slice(0,240),body_hy:body,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
+  const record={imageAttribution:$('imageAttribution').textContent||'',imageSourcePage:$('imageAttribution').href||'',status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:title,summary_en:body.slice(0,240),body_en:body,title_hy:title,summary_hy:body.slice(0,240),body_hy:body,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
   await addDoc(collection(db,'news'),record);
   message('publishMessage','Готово! Новость опубликована на сайте SpaceSV AI News.');
   $('newsForm').reset();$('imageUpload').value='';imageDataUrl=null;showEmptyImage();$('publishButton').disabled=true;
  }catch(err){message('publishMessage',err.message,true);btn.disabled=false;}
 });
-function showEmptyImage(){const box=$('imagePreview');box.replaceChildren();const span=document.createElement('span');span.textContent='Здесь появится изображение к твоей новости.';box.append(span);}
-async function loadApiStatus(){try{const response=await fetch('/api/status');const status=await response.json();imageReady=Boolean(status.imageReady);$('imageButton').disabled=!imageReady;$('aiStatusText').textContent=imageReady?'Генерация изображений подключена.':'Нужно подключить только API генерации изображений в Cloudflare.';}catch{$('imageButton').disabled=true;$('aiStatusText').textContent='Не удалось проверить подключение ИИ.';}}
+function showEmptyImage(){const box=$('imagePreview');box.replaceChildren();const span=document.createElement('span');span.textContent='Здесь появится найденное фото.';box.append(span);$('imageAttribution').textContent='';$('imageAttribution').removeAttribute('href');}
+async function loadApiStatus(){ $('imageButton').disabled=false; $('aiStatusText').textContent='Поиск разрешённых фотографий в Wikimedia Commons. ИИ-генерация не используется.'; }

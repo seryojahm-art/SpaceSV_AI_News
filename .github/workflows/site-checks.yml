@@ -20,6 +20,7 @@ jobs:
       - name: Check Worker and API modules
         run: |
           node --check worker.js
+          node --check public/space-assistant.js
           node --check public/admin-health.js
           node --check public/admin-workspace.js
           node --check public/admin-assistant.js

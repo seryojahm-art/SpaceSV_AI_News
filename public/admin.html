@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261219-2" />
 </head>
 <body>
   <div class="cosmic-bg"></div>
@@ -52,12 +52,11 @@
           <div class="ai-status"><span class="status-dot"></span><div><b>ИИ-иллюстрация</b><small id="aiStatusText">Проверяем подключение…</small></div></div>
           <div id="imagePreview" class="image-preview"><span>Здесь появится изображение к твоей новости.</span></div>
           <label class="upload-label">Или загрузить свою картинку<input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
-          <button id="publishButton" class="publish-button full-button" type="button" disabled>Опубликовать новость <span>↗</span></button>
-          <div id="publishMessage" class="form-message" role="status"></div>
         </section>
       </div>
+      <div class="publish-dock"><div class="publish-dock-copy"><b>Готово к публикации?</b><span>Сначала создай или загрузи изображение, затем подтверди публикацию.</span><div id="publishMessage" class="form-message" role="status"></div></div><button id="publishButton" class="publish-button" type="button" disabled>Опубликовать новость <span>↗</span></button></div>
     </section>
   </main>
-  <script type="module" src="./admin.js"></script>
+  <script type="module" src="./admin.js?v=20261219-2"></script>
 </body>
 </html>

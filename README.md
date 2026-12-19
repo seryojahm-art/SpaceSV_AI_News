@@ -15,7 +15,7 @@ Trilingual public news site for approved public SpaceSV update announcements, pl
 
 This repository is configured for **Workers with Static Assets** and uses the `workers.dev` hostname.
 
-Connect this GitHub repository in Cloudflare Workers Builds:
+Connect this GitHub repository in Cloudflare Workers Builds (repository root directory: `/`):
 - Build command: leave empty.
 - Deploy command: `npx wrangler deploy`.
 - Preview command: leave empty unless required by the dashboard.

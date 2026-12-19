@@ -284,6 +284,8 @@ function renderAnalytics(data) {
   renderList(lists, 'Источники переходов', data.referrers || []);
   renderList(lists, 'Страны', data.countries || []);
   renderList(lists, 'Устройства', data.devices || []);
+  renderList(lists, 'Браузеры', data.browsers || []);
+  renderList(lists, 'Операционные системы', data.systems || []);
   document.getElementById('siteAnalyticsNote').textContent =
     `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Cloudflare Web Analytics. Уникальные посетители не подсчитываются этим экраном; «переходы с других сайтов» — отдельный показатель Cloudflare, а не число уникальных людей.`;
 }

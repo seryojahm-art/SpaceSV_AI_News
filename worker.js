@@ -1,6 +1,6 @@
 import { onRequestGet as statusGet } from "./functions/api/status.js";
 import { onRequestPost as generateNewsPost } from "./functions/api/generate-news.js";
-import { onRequestPost as generateImagePost } from "./functions/api/generate-image.js";
-const apiRoutes={"/api/status":{GET:statusGet},"/api/generate-news":{POST:generateNewsPost},"/api/generate-image":{POST:generateImagePost}};
+import { onRequestPost as searchImagePost } from "./functions/api/search-image.js";
+const apiRoutes={"/api/status":{GET:statusGet},"/api/generate-news":{POST:generateNewsPost},"/api/search-image":{POST:searchImagePost}};
 function secure(response,pathname){const headers=new Headers(response.headers);headers.set("X-Content-Type-Options","nosniff");headers.set("X-Frame-Options","DENY");headers.set("Referrer-Policy","strict-origin-when-cross-origin");headers.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");if(pathname==="/admin.html")headers.set("X-Robots-Tag","noindex, nofollow");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
 export default{async fetch(request,env,ctx){const url=new URL(request.url);if(url.pathname.startsWith("/api/")){const route=apiRoutes[url.pathname];if(!route)return secure(new Response("Not Found",{status:404}),url.pathname);const handler=route[request.method];if(!handler)return secure(new Response("Method Not Allowed",{status:405,headers:{Allow:Object.keys(route).join(", ")}}),url.pathname);try{return secure(await handler({request,env,waitUntil:p=>ctx.waitUntil(p)}),url.pathname);}catch{return secure(Response.json({error:"Internal server error"},{status:500}),url.pathname);}}return secure(await env.ASSETS.fetch(request),url.pathname);}};

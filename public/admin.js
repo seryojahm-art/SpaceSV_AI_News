@@ -113,7 +113,7 @@ function renderManagedNews(){
   const title=item.title_ru||item.title_en||item.title_hy||'Без заголовка';
   const body=item.body_ru||item.summary_ru||'';
   const published=item.status==='published';
-  return '<article class="manage-news-item"><div class="manage-news-copy"><div class="manage-news-meta"><span class="manage-status '+(published?'is-published':'is-hidden')+'">'+(published?'Опубликовано':'Скрыто')+'</span><span>'+safeText(newsDate(item.publishedAt||item.createdAt))+'</span></div><h3>'+safeText(title)+'</h3><p>'+safeText(body.slice(0,180))+(body.length>180?'…':'')+'</p></div><div class="manage-news-actions"><button type="button" class="secondary-button" data-toggle-news="'+safeText(item.id)+'">'+(published?'Скрыть':'Опубликовать')+'</button><button type="button" class="danger-button" data-delete-news="'+safeText(item.id)+'">Удалить</button></div></article>';
+  return '<article class="manage-news-item"><div class="manage-news-copy"><div class="manage-news-meta"><span class="manage-status '+(published?'is-published':'is-hidden')+'">'+(published?'Опубликовано':'Скрыто')+'</span><span>'+safeText(newsDate(item.publishedAt||item.createdAt))+'</span></div><h3>'+safeText(title)+'</h3><p>'+safeText(body.slice(0,180))+(body.length>180?'…':'')+'</p></div><div class="manage-news-actions"><button type="button" class="secondary-button" data-edit-news="'+safeText(item.id)+'">Изменить</button><button type="button" class="secondary-button" data-toggle-news="'+safeText(item.id)+'">'+(published?'Скрыть':'Опубликовать')+'</button><button type="button" class="danger-button" data-delete-news="'+safeText(item.id)+'">Удалить</button></div></article>';
  }).join('');
 }
 async function loadManagedNews(){

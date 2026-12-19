@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function isAuthor() {
-      return request.auth != null && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+      return request.auth != null && request.auth.uid == 'SsN3AoFSc0gOBNHraeSLWzOCcif2';
     }
     match /newsImages/{allPaths=**} {
       allow read: if true;

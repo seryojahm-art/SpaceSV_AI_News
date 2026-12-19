@@ -5,4 +5,4 @@ compatibility_date = "2026-12-16"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/admin.html", "/creator-ssv-8f4c2d91a7e63b50c9d2f18a6b73e405"]
+run_worker_first = true

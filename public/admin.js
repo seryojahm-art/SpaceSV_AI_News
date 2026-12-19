@@ -23,6 +23,21 @@ if(ensureConfigured()){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;message('loginMessage','Выполняется вход…');try{await signInWithEmailAndPassword(auth,$('emailInput').value.trim(),$('passwordInput').value);}catch(err){message('loginMessage',friendlyError(err),true);}});
 $('logoutButton').addEventListener('click',()=>signOut(auth));
+$('translateNewsButton').addEventListener('click',async()=>{
+ if(!currentUser){message('translateMessage','Сначала войди в аккаунт автора.',true);return;}
+ const title=$('newsTitle').value.trim(),description=$('newsBody').value.trim();
+ if(!title||!description){message('translateMessage','Сначала добавь заголовок и описание плана.',true);return;}
+ const btn=$('translateNewsButton');btn.disabled=true;message('translateMessage','ИИ готовит три языковые версии…');
+ try{
+  const token=await currentUser.getIdToken();
+  const response=await fetch('/api/generate-news',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({plan:{title,description}})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подготовить переводы.');
+  for(const [id,key] of [['titleRu','title_ru'],['bodyRu','body_ru'],['titleEn','title_en'],['bodyEn','body_en'],['titleHy','title_hy'],['bodyHy','body_hy']])$(id).value=data[key]||'';
+  $('newsTitle').value=data.title_ru||title;$('newsBody').value=data.body_ru||description;
+  message('translateMessage','Готово: русский, английский и армянский. Проверь все версии перед публикацией.');
+ }catch(err){message('translateMessage',err.message,true);}finally{btn.disabled=false;}
+});
+
 function friendlyError(e){if(e.code==='auth/invalid-credential')return'Неверный email или пароль.';if(e.code==='auth/too-many-requests')return'Слишком много попыток. Попробуй позже.';return e.message||'Произошла ошибка.';}
 $('imageButton').addEventListener('click',async()=>{
  const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim();
@@ -62,13 +77,14 @@ async function compressImage(dataUrl){
 function showImage(src){const box=$('imagePreview');box.replaceChildren();const img=document.createElement('img');img.alt='Предпросмотр иллюстрации';img.src=src;box.append(img);}
 $('publishButton').addEventListener('click',async()=>{
  if(!currentUser)return;
- const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim();
+ const title=$('titleRu').value.trim()||$('newsTitle').value.trim(),body=$('bodyRu').value.trim()||$('newsBody').value.trim();
  if(!title||!body){message('publishMessage','Заполни заголовок и текст новости.',true);return;}
  if(!imageDataUrl){message('publishMessage','Сначала найди фото или загрузи своё.',true);return;}
  const btn=$('publishButton');btn.disabled=true;message('publishMessage','Публикуем новость…');
  try{
   const imageUrl=imageDataUrl;
-  const record={imageAttribution:$('imageAttribution').textContent||'',imageSourcePage:$('imageAttribution').href||'',status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:title,summary_en:body.slice(0,240),body_en:body,title_hy:title,summary_hy:body.slice(0,240),body_hy:body,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
+  const enTitle=$('titleEn').value.trim()||title,enBody=$('bodyEn').value.trim()||body,hyTitle=$('titleHy').value.trim()||title,hyBody=$('bodyHy').value.trim()||body;
+  const record={imageAttribution:$('imageAttribution').textContent||'',imageSourcePage:$('imageAttribution').href||'',status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:enTitle,summary_en:enBody.slice(0,240),body_en:enBody,title_hy:hyTitle,summary_hy:hyBody.slice(0,240),body_hy:hyBody,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
   await addDoc(collection(db,'news'),record);
   message('publishMessage','Готово! Новость опубликована на сайте SpaceSV AI News.');await loadManagedNews();
   $('newsForm').reset();$('imageUpload').value='';imageDataUrl=null;showEmptyImage();$('publishButton').disabled=true;
@@ -149,9 +165,9 @@ $('manageNewsList').addEventListener('click',async event=>{
  try{
   if(edit){
    const t=edited.title,b=edited.body;
-   await updateDoc(doc(db,'news',id),{title_ru:t,title_en:t,title_hy:t,body_ru:b,body_en:b,body_hy:b,summary_ru:b.slice(0,240),summary_en:b.slice(0,240),summary_hy:b.slice(0,240),updatedAt:serverTimestamp()});
-   Object.assign(item,{title_ru:t,title_en:t,title_hy:t,body_ru:b,body_en:b,body_hy:b,summary_ru:b.slice(0,240),summary_en:b.slice(0,240),summary_hy:b.slice(0,240)});
-   setManageMessage('Публикация обновлена. Текст для EN и HY пока продублирован из RU — переводы можно добавить отдельно.');
+   await updateDoc(doc(db,'news',id),{title_ru:t,body_ru:b,summary_ru:b.slice(0,240),updatedAt:serverTimestamp()});
+   Object.assign(item,{title_ru:t,body_ru:b,summary_ru:b.slice(0,240)});
+   setManageMessage('Русская версия обновлена. Английский и армянский тексты сохранены без изменений.');
   }else if(toggle){
    const next=item.status==='published'?'draft':'published';
    await updateDoc(doc(db,'news',id),{status:next});item.status=next;

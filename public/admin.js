@@ -1,7 +1,7 @@
 import { firebaseConfig, ADMIN_UID, firebaseConfigured } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, collection, addDoc, serverTimestamp, getDocs, doc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const $=id=>document.getElementById(id);
 const loginPanel=$('loginPanel'),adminPanel=$('adminPanel');
@@ -18,7 +18,7 @@ if(ensureConfigured()){
   currentUser=user;
   if(!user){loginPanel.classList.remove('hidden');adminPanel.classList.add('hidden');$('logoutButton').classList.add('hidden');return;}
   if(user.uid!==ADMIN_UID){await signOut(auth);message('loginMessage','У этого аккаунта нет прав автора.',true);return;}
-  loginPanel.classList.add('hidden');adminPanel.classList.remove('hidden');$('logoutButton').classList.remove('hidden');await loadApiStatus();
+  loginPanel.classList.add('hidden');adminPanel.classList.remove('hidden');$('logoutButton').classList.remove('hidden');await loadApiStatus();await loadManagedNews();
  });
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;message('loginMessage','Выполняется вход…');try{await signInWithEmailAndPassword(auth,$('emailInput').value.trim(),$('passwordInput').value);}catch(err){message('loginMessage',friendlyError(err),true);}});
@@ -89,3 +89,54 @@ async function loadApiStatus(){
   $('aiStatusText').textContent='Ошибка серверной проверки: '+err.message;
  }
 }
+
+
+// Publication management: only the authenticated owner UID can reach this workspace.
+let managedNews=[];
+const safeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setManageMessage(text,error=false){const el=$('manageNewsMessage');if(el){el.textContent=text;el.style.color=error?'#ff9caa':'#73e0eb';}}
+function newsDate(value){try{const d=value?.toDate?value.toDate():new Date(value);return Number.isNaN(d.getTime())?'Дата неизвестна':new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'}).format(d);}catch{return'Дата неизвестна';}}
+function renderManagedNews(){
+ const queryText=($('newsSearch')?.value||'').trim().toLowerCase();
+ const filtered=managedNews.filter(item=>[item.title_ru,item.title_en,item.title_hy,item.body_ru,item.summary_ru].join(' ').toLowerCase().includes(queryText));
+ $('totalNewsCount').textContent=String(managedNews.length);
+ $('publishedNewsCount').textContent=String(managedNews.filter(x=>x.status==='published').length);
+ $('hiddenNewsCount').textContent=String(managedNews.filter(x=>x.status!=='published').length);
+ const list=$('manageNewsList');
+ if(!filtered.length){list.innerHTML='<div class="manage-empty">'+(managedNews.length?'Ничего не найдено.':'Публикаций пока нет.')+'</div>';return;}
+ list.innerHTML=filtered.map(item=>{
+  const title=item.title_ru||item.title_en||item.title_hy||'Без заголовка';
+  const body=item.body_ru||item.summary_ru||'';
+  const published=item.status==='published';
+  return '<article class="manage-news-item"><div class="manage-news-copy"><div class="manage-news-meta"><span class="manage-status '+(published?'is-published':'is-hidden')+'">'+(published?'Опубликовано':'Скрыто')+'</span><span>'+safeText(newsDate(item.publishedAt||item.createdAt))+'</span></div><h3>'+safeText(title)+'</h3><p>'+safeText(body.slice(0,180))+(body.length>180?'…':'')+'</p></div><div class="manage-news-actions"><button type="button" class="secondary-button" data-toggle-news="'+safeText(item.id)+'">'+(published?'Скрыть':'Опубликовать')+'</button><button type="button" class="danger-button" data-delete-news="'+safeText(item.id)+'">Удалить</button></div></article>';
+ }).join('');
+}
+async function loadManagedNews(){
+ if(!currentUser)return;
+ const refresh=$('refreshNewsButton');if(refresh)refresh.disabled=true;
+ setManageMessage('Загружаем публикации из Firebase…');
+ try{
+  const snapshot=await getDocs(collection(db,'news'));
+  managedNews=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  managedNews.sort((a,b)=>{const date=x=>x?.toDate?x.toDate().getTime():new Date(x||0).getTime();return date(b.publishedAt||b.createdAt)-date(a.publishedAt||a.createdAt);});
+  renderManagedNews();setManageMessage('Список обновлён. Загружено записей: '+managedNews.length+'.');
+ }catch(err){setManageMessage('Не удалось загрузить записи: '+friendlyError(err),true);}
+ finally{if(refresh)refresh.disabled=false;}
+}
+$('newsSearch').addEventListener('input',renderManagedNews);
+$('refreshNewsButton').addEventListener('click',loadManagedNews);
+$('manageNewsList').addEventListener('click',async event=>{
+ const toggle=event.target.closest('[data-toggle-news]'),remove=event.target.closest('[data-delete-news]');
+ if(!toggle&&!remove)return;
+ if(!currentUser||currentUser.uid!==ADMIN_UID){setManageMessage('Нет прав для этого действия.',true);return;}
+ const id=toggle?.dataset.toggleNews||remove?.dataset.deleteNews;
+ const item=managedNews.find(x=>x.id===id);if(!item)return;
+ if(remove&&!confirm('Удалить эту публикацию без возможности восстановления?'))return;
+ const buttons=$('manageNewsList').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+ try{
+  if(toggle){const next=item.status==='published'?'draft':'published';await updateDoc(doc(db,'news',id),{status:next});item.status=next;setManageMessage(next==='published'?'Публикация снова видна на сайте.':'Публикация скрыта с публичного сайта.');}
+  else{await deleteDoc(doc(db,'news',id));managedNews=managedNews.filter(x=>x.id!==id);setManageMessage('Публикация удалена.');}
+  renderManagedNews();
+ }catch(err){setManageMessage('Действие не выполнено: '+friendlyError(err),true);}
+ finally{$('manageNewsList').querySelectorAll('button').forEach(b=>b.disabled=false);}
+});

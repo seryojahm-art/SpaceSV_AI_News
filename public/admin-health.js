@@ -4,11 +4,13 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 const auth = getAuth();
 let healthPanel;
 let analyticsPanel;
+let projectLinksPanel;
 let healthBusy = false;
 let analyticsBusy = false;
 
 const SITE_INFO = [
   { id: 'spacesv', name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
+  { id: 'spacesvWorker', name: 'Браузерная версия', host: 'spacesv.seryojahm.workers.dev', url: 'https://spacesv.seryojahm.workers.dev/' },
   { id: 'lovable', name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
   { id: 'aiNews', name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
 ];
@@ -18,7 +20,20 @@ function addAnalyticsStyles() {
   const style = document.createElement('style');
   style.id = 'spacesvAnalyticsStyles';
   style.textContent = `
-    .site-analytics-panel{margin-top:22px}
+
+    .site-links-panel{margin:18px 0}
+    .site-links-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+    .site-links-head h2{font-size:17px;margin:0 0 5px;color:#f0f5ff}
+    .site-links-head p{font-size:12px;color:#aaa6c7;margin:0;line-height:1.5}
+    .site-links-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .site-link-card{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid #343955;border-radius:14px;background:linear-gradient(145deg,#171d33,#111629);color:#f5f2ff;text-decoration:none;transition:transform .18s,border-color .18s}
+    .site-link-card:hover{transform:translateY(-2px);border-color:#7e77c7}
+    .site-link-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:rgba(130,117,241,.15);border:1px solid rgba(150,140,255,.24);color:#bdb3ff;font-size:16px}
+    .site-link-copy{display:block;min-width:0}
+    .site-link-copy b,.site-link-copy span{display:block;overflow-wrap:anywhere}
+    .site-link-copy b{font-size:12px;margin-bottom:4px}
+    .site-link-copy span{font-size:10px;color:#aaa6c7}
+\n    .site-analytics-panel{margin-top:22px}
     .site-analytics-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
     .site-analytics-toolbar label{color:#aaa4c4;font-size:13px}
     .site-analytics-toolbar select{background:#111629;color:#f5f2ff;border:1px solid #3e4262;border-radius:10px;padding:10px 13px}
@@ -28,7 +43,7 @@ function addAnalyticsStyles() {
     .site-analytics-kpi b{display:block;color:#fff;font-size:27px;margin-top:5px}
     .site-analytics-section{margin-top:20px}
     .site-analytics-section h3{font-size:15px;margin:0 0 12px;color:#e9e5ff}
-    .site-analytics-sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .site-analytics-sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
     .site-analytics-site{padding:14px;border:1px solid #343955;border-radius:14px;background:#111629;min-width:0}
     .site-analytics-site a{color:#b8a4ff;text-decoration:none;font-size:12px;overflow-wrap:anywhere}
     .site-analytics-site b{display:block;font-size:23px;margin:8px 0 2px}
@@ -46,7 +61,7 @@ function addAnalyticsStyles() {
     .site-analytics-note{color:#a8a2c1;font-size:12px;line-height:1.5;margin-top:14px}
     .site-analytics-message{padding:13px 15px;border:1px solid #715d3a;background:#282116;color:#f1d8a5;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
     .site-analytics-empty{color:#aaa6c7;font-size:13px;padding:10px 0}
-    @media(max-width:700px){.site-analytics-sites{grid-template-columns:1fr}.site-analytics-lists{grid-template-columns:1fr}.site-analytics-kpi b{font-size:23px}}
+    @media(max-width:900px){.site-analytics-sites{grid-template-columns:repeat(2,minmax(0,1fr))}.site-links-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n    @media(max-width:700px){.site-analytics-sites{grid-template-columns:1fr}.site-links-grid{grid-template-columns:1fr}.site-analytics-lists{grid-template-columns:1fr}.site-analytics-kpi b{font-size:23px}}
   `;
   document.head.append(style);
 }
@@ -58,8 +73,42 @@ function node(tag, className, text) {
   return item;
 }
 
-function ensureHealthPanel() {
+
+const PROJECT_LINKS = [
+  { name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/', icon: '✦' },
+  { name: 'Браузерная версия', host: 'spacesv.seryojahm.workers.dev', url: 'https://spacesv.seryojahm.workers.dev/', icon: '◎' },
+  { name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/', icon: '◈' },
+  { name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/', icon: '✧' }
+];
+
+function ensureProjectLinksPanel() {
   const overview = document.querySelector('.creator-overview');
+  if (!overview || document.getElementById('siteProjectLinksPanel')) return;
+  projectLinksPanel = node('section', 'panel-card site-links-panel');
+  projectLinksPanel.id = 'siteProjectLinksPanel';
+  const head = node('div', 'site-links-head');
+  const heading = node('div');
+  heading.append(node('h2', '', 'Быстрый доступ к проекту'));
+  heading.append(node('p', '', 'Все официальные сайты SpaceSV в одном месте.'));
+  head.append(heading, node('span', 'secure-pill', 'PROJECT HUB'));
+  const grid = node('div', 'site-links-grid');
+  for (const site of PROJECT_LINKS) {
+    const link = node('a', 'site-link-card');
+    link.href = site.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const icon = node('span', 'site-link-icon', site.icon);
+    const copy = node('span', 'site-link-copy');
+    copy.append(node('b', '', site.name), node('span', '', site.host));
+    link.append(icon, copy);
+    grid.append(link);
+  }
+  projectLinksPanel.append(head, grid);
+  overview.insertAdjacentElement('afterend', projectLinksPanel);
+}
+
+function ensureHealthPanel() {
+  const overview = projectLinksPanel || document.querySelector('.creator-overview');
   if (!overview || document.getElementById('siteHealthPanel')) return;
   healthPanel = node('section', 'panel-card site-health-panel');
   healthPanel.id = 'siteHealthPanel';
@@ -87,7 +136,7 @@ function ensureAnalyticsPanel() {
       <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Агрегированные просмотры SpaceSV, Lovable и новостного центра.</p></div>
       <div class="site-analytics-toolbar">
         <label for="siteAnalyticsRange">Период</label>
-        <select id="siteAnalyticsRange"><option value="7">7 дней</option><option value="30">30 дней</option></select>
+        <select id="siteAnalyticsRange"><option value="7">7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select>
         <button id="siteAnalyticsRefresh" class="secondary-button" type="button">↻ Обновить</button>
       </div>
     </div>
@@ -248,7 +297,8 @@ async function runAnalytics() {
   if (message) { message.hidden = false; setAnalyticsMessage('Загружаем агрегированную статистику…'); }
   try {
     const token = await auth.currentUser.getIdToken();
-    const rangeDays = Number(document.getElementById('siteAnalyticsRange')?.value) === 30 ? 30 : 7;
+    const selectedRange = Number(document.getElementById('siteAnalyticsRange')?.value);
+    const rangeDays = [7, 30, 90].includes(selectedRange) ? selectedRange : 7;
     const response = await fetch('/api/site-analytics', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -267,13 +317,16 @@ async function runAnalytics() {
 
 onAuthStateChanged(auth, user => {
   if (user?.uid === ADMIN_UID) {
+    ensureProjectLinksPanel();
     ensureHealthPanel();
     ensureAnalyticsPanel();
     runHealthCheck();
     runAnalytics();
   } else {
+    document.getElementById('siteProjectLinksPanel')?.remove();
     document.getElementById('siteHealthPanel')?.remove();
     document.getElementById('siteAnalyticsPanel')?.remove();
+    projectLinksPanel = null;
     healthPanel = null;
     analyticsPanel = null;
   }

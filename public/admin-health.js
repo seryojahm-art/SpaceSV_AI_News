@@ -2,84 +2,279 @@ import { ADMIN_UID } from './firebase-config.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 const auth = getAuth();
-let panel;
-let busy = false;
+let healthPanel;
+let analyticsPanel;
+let healthBusy = false;
+let analyticsBusy = false;
 
-function ensurePanel() {
-  const overview = document.querySelector('.creator-overview');
-  if (!overview || document.getElementById('siteHealthPanel')) return;
-  panel = document.createElement('section');
-  panel.id = 'siteHealthPanel';
-  panel.className = 'panel-card site-health-panel';
-  panel.innerHTML = `
-    <div class="site-health-head">
-      <div><div class="eyebrow">LIVE PROJECT MONITOR</div><h2>Состояние сайтов</h2><p class="muted">Проверка доступности публичных страниц и готовности серверной части.</p></div>
-      <button id="siteHealthRefresh" class="secondary-button" type="button">↻ Проверить сейчас</button>
-    </div>
-    <div id="siteHealthResults" class="site-health-results" aria-live="polite"><p class="analytics-empty">Нажми «Проверить сейчас», чтобы получить актуальные данные.</p></div>
-    <p id="siteHealthChecked" class="site-health-footnote">Проверки выполняются по запросу и не собирают данные посетителей.</p>
+const SITE_INFO = [
+  { id: 'spacesv', name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
+  { id: 'lovable', name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
+  { id: 'aiNews', name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
+];
+
+function addAnalyticsStyles() {
+  if (document.getElementById('spacesvAnalyticsStyles')) return;
+  const style = document.createElement('style');
+  style.id = 'spacesvAnalyticsStyles';
+  style.textContent = `
+    .site-analytics-panel{margin-top:22px}
+    .site-analytics-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+    .site-analytics-toolbar label{color:#aaa4c4;font-size:13px}
+    .site-analytics-toolbar select{background:#111629;color:#f5f2ff;border:1px solid #3e4262;border-radius:10px;padding:10px 13px}
+    .site-analytics-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+    .site-analytics-kpi{padding:17px;border:1px solid #343955;border-radius:15px;background:linear-gradient(145deg,#171d33,#111629)}
+    .site-analytics-kpi span{display:block;color:#aaa6c7;font-size:12px}
+    .site-analytics-kpi b{display:block;color:#fff;font-size:27px;margin-top:5px}
+    .site-analytics-section{margin-top:20px}
+    .site-analytics-section h3{font-size:15px;margin:0 0 12px;color:#e9e5ff}
+    .site-analytics-sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .site-analytics-site{padding:14px;border:1px solid #343955;border-radius:14px;background:#111629;min-width:0}
+    .site-analytics-site a{color:#b8a4ff;text-decoration:none;font-size:12px;overflow-wrap:anywhere}
+    .site-analytics-site b{display:block;font-size:23px;margin:8px 0 2px}
+    .site-analytics-site span{display:block;color:#aaa6c7;font-size:12px}
+    .site-analytics-chart{display:flex;align-items:flex-end;gap:4px;min-height:132px;padding:12px 6px 0;border-bottom:1px solid #343955;overflow:hidden}
+    .site-analytics-bar-wrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:120px;gap:5px}
+    .site-analytics-bar{width:100%;max-width:18px;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#8f79f6,#36b8d5)}
+    .site-analytics-bar-date{font-size:9px;color:#9690b2;white-space:nowrap}
+    .site-analytics-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .site-analytics-list{padding:14px;border:1px solid #343955;border-radius:14px;background:#111629;min-width:0}
+    .site-analytics-list-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #252b43;font-size:12px}
+    .site-analytics-list-row:last-child{border-bottom:0}
+    .site-analytics-list-row span{color:#c9c4dc;overflow-wrap:anywhere}
+    .site-analytics-list-row b{color:#fff;white-space:nowrap}
+    .site-analytics-note{color:#a8a2c1;font-size:12px;line-height:1.5;margin-top:14px}
+    .site-analytics-message{padding:13px 15px;border:1px solid #715d3a;background:#282116;color:#f1d8a5;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+    .site-analytics-empty{color:#aaa6c7;font-size:13px;padding:10px 0}
+    @media(max-width:700px){.site-analytics-sites{grid-template-columns:1fr}.site-analytics-lists{grid-template-columns:1fr}.site-analytics-kpi b{font-size:23px}}
   `;
-  overview.insertAdjacentElement('afterend', panel);
-  panel.querySelector('#siteHealthRefresh').addEventListener('click', runCheck);
+  document.head.append(style);
 }
 
-function render(results, apiReady, checkedAt) {
+function node(tag, className, text) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (text !== undefined) item.textContent = String(text);
+  return item;
+}
+
+function ensureHealthPanel() {
+  const overview = document.querySelector('.creator-overview');
+  if (!overview || document.getElementById('siteHealthPanel')) return;
+  healthPanel = node('section', 'panel-card site-health-panel');
+  healthPanel.id = 'siteHealthPanel';
+  healthPanel.innerHTML = `
+    <div class="site-health-head">
+      <div><div class="eyebrow">LIVE PROJECT MONITOR</div><h2>Состояние сайтов</h2><p class="muted">Проверка доступности всех трёх публичных сайтов.</p></div>
+      <button id="siteHealthRefresh" class="secondary-button" type="button">↻ Проверить сейчас</button>
+    </div>
+    <div id="siteHealthResults" class="site-health-results" aria-live="polite"><p class="analytics-empty">Подготовка проверки…</p></div>
+    <p id="siteHealthChecked" class="site-health-footnote">Проверки выполняются по запросу и не собирают данные посетителей.</p>
+  `;
+  overview.insertAdjacentElement('afterend', healthPanel);
+  healthPanel.querySelector('#siteHealthRefresh').addEventListener('click', runHealthCheck);
+}
+
+function ensureAnalyticsPanel() {
+  if (document.getElementById('siteAnalyticsPanel')) return;
+  const anchor = healthPanel || document.querySelector('.creator-overview');
+  if (!anchor) return;
+  addAnalyticsStyles();
+  analyticsPanel = node('section', 'panel-card site-analytics-panel');
+  analyticsPanel.id = 'siteAnalyticsPanel';
+  analyticsPanel.innerHTML = `
+    <div class="site-health-head">
+      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Агрегированные просмотры SpaceSV, Lovable и новостного центра.</p></div>
+      <div class="site-analytics-toolbar">
+        <label for="siteAnalyticsRange">Период</label>
+        <select id="siteAnalyticsRange"><option value="7">7 дней</option><option value="30">30 дней</option></select>
+        <button id="siteAnalyticsRefresh" class="secondary-button" type="button">↻ Обновить</button>
+      </div>
+    </div>
+    <div id="siteAnalyticsMessage" class="site-analytics-message">Проверяем подключение аналитики…</div>
+    <div id="siteAnalyticsContent" hidden>
+      <div id="siteAnalyticsKpis" class="site-analytics-kpis"></div>
+      <div class="site-analytics-section"><h3>По каждому сайту</h3><div id="siteAnalyticsSites" class="site-analytics-sites"></div></div>
+      <div class="site-analytics-section"><h3>Просмотры по дням</h3><div id="siteAnalyticsChart" class="site-analytics-chart"></div></div>
+      <div class="site-analytics-section"><h3>Популярные страницы и источники</h3><div id="siteAnalyticsLists" class="site-analytics-lists"></div></div>
+      <p id="siteAnalyticsNote" class="site-analytics-note"></p>
+    </div>
+  `;
+  anchor.insertAdjacentElement('afterend', analyticsPanel);
+  analyticsPanel.querySelector('#siteAnalyticsRefresh').addEventListener('click', runAnalytics);
+  analyticsPanel.querySelector('#siteAnalyticsRange').addEventListener('change', runAnalytics);
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat('ru-RU').format(Number(value) || 0);
+}
+function setAnalyticsMessage(text, error = false) {
+  const target = document.getElementById('siteAnalyticsMessage');
+  if (!target) return;
+  target.textContent = text;
+  target.style.borderColor = error ? '#9c4d61' : '';
+  target.style.background = error ? '#2a1721' : '';
+  target.style.color = error ? '#ffc3ce' : '';
+}
+function renderHealth(results, apiReady, checkedAt) {
   const target = document.getElementById('siteHealthResults');
   if (!target) return;
   target.replaceChildren();
   const all = [...results, { id: 'api', name: 'Firebase / серверные проверки', ok: apiReady, status: apiReady ? 'READY' : 'NOT CONFIGURED', elapsedMs: null }];
   for (const item of all) {
-    const row = document.createElement('article');
-    row.className = 'site-health-row';
-    const dot = document.createElement('span');
-    dot.className = 'site-health-dot ' + (item.ok ? 'is-online' : 'is-offline');
-    const copy = document.createElement('div');
-    copy.className = 'site-health-copy';
-    const name = document.createElement('b');
-    name.textContent = item.name;
-    const detail = document.createElement('span');
-    detail.textContent = item.id === 'api'
+    const row = node('article', 'site-health-row');
+    const dot = node('span', 'site-health-dot ' + (item.ok ? 'is-online' : 'is-offline'));
+    const copy = node('div', 'site-health-copy');
+    copy.append(node('b', '', item.name));
+    copy.append(node('span', '', item.id === 'api'
       ? (item.ok ? 'Основные параметры сервера настроены' : 'Не все обязательные переменные настроены')
-      : (item.ok ? `HTTP ${item.status} · ${item.elapsedMs} мс` : `${item.error || 'HTTP ' + (item.status ?? '—')} · ${item.elapsedMs} мс`);
-    copy.append(name, detail);
-    const state = document.createElement('strong');
-    state.className = item.ok ? 'health-state online' : 'health-state offline';
-    state.textContent = item.ok ? 'РАБОТАЕТ' : 'ПРОБЛЕМА';
+      : (item.ok ? `HTTP ${item.status} · ${item.elapsedMs} мс` : `${item.error || 'HTTP ' + (item.status ?? '—')} · ${item.elapsedMs} мс`)));
+    const state = node('strong', 'health-state ' + (item.ok ? 'online' : 'offline'), item.ok ? 'РАБОТАЕТ' : 'ПРОБЛЕМА');
     row.append(dot, copy, state);
     target.append(row);
   }
   const stamp = document.getElementById('siteHealthChecked');
-  if (stamp) stamp.textContent = 'Последняя проверка: ' + new Date(checkedAt).toLocaleString() + ' · Только технические статусы, без отслеживания посетителей.';
+  if (stamp) stamp.textContent = 'Последняя проверка: ' + new Date(checkedAt).toLocaleString('ru-RU') + ' · Технические статусы, без отслеживания посетителей.';
 }
 
-async function runCheck() {
-  if (busy || auth.currentUser?.uid !== ADMIN_UID) return;
-  busy = true;
+async function runHealthCheck() {
+  if (healthBusy || auth.currentUser?.uid !== ADMIN_UID) return;
+  healthBusy = true;
   const button = document.getElementById('siteHealthRefresh');
   const target = document.getElementById('siteHealthResults');
   if (button) { button.disabled = true; button.textContent = 'Проверяем…'; }
   if (target) target.textContent = 'Проверяем доступность сайтов…';
   try {
     const token = await auth.currentUser.getIdToken();
-    const response = await fetch('/api/site-health', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    const response = await fetch('/api/site-health', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Не удалось выполнить проверку.');
-    render(data.sites || [], data.apiReady, data.checkedAt || new Date().toISOString());
+    renderHealth(data.sites || [], data.apiReady, data.checkedAt || new Date().toISOString());
   } catch (error) {
     if (target) target.textContent = error.message || 'Ошибка проверки. Попробуй ещё раз.';
   } finally {
-    busy = false;
+    healthBusy = false;
     if (button) { button.disabled = false; button.textContent = '↻ Проверить сейчас'; }
+  }
+}
+
+function renderList(target, title, rows, labelForKey = value => value) {
+  const box = node('div', 'site-analytics-list');
+  box.append(node('h3', '', title));
+  if (!rows?.length) {
+    box.append(node('p', 'site-analytics-empty', 'Пока нет данных.'));
+  } else {
+    for (const row of rows) {
+      const line = node('div', 'site-analytics-list-row');
+      line.append(node('span', '', labelForKey(row.key)));
+      line.append(node('b', '', formatNumber(row.count ?? row.pageViews)));
+      box.append(line);
+    }
+  }
+  target.append(box);
+}
+
+function renderAnalytics(data) {
+  const content = document.getElementById('siteAnalyticsContent');
+  const message = document.getElementById('siteAnalyticsMessage');
+  if (!content || !message) return;
+  if (!data.configured) {
+    content.hidden = true;
+    setAnalyticsMessage('Аналитика ещё не подключена. В Cloudflare Worker нужно добавить два серверных значения: CF_ANALYTICS_API_TOKEN и CF_ANALYTICS_ACCOUNT_TAG. Затем включить Cloudflare Web Analytics на каждом сайте и установить его beacon-код. После этого здесь появятся реальные данные; прошлая посещаемость задним числом не восстановится.');
+    return;
+  }
+  if (data.error) {
+    content.hidden = true;
+    setAnalyticsMessage(data.error, true);
+    return;
+  }
+  message.hidden = true;
+  content.hidden = false;
+  const kpis = document.getElementById('siteAnalyticsKpis');
+  kpis.replaceChildren();
+  const cards = [
+    ['Просмотры страниц', data.summary?.pageViews || 0],
+    ['Переходы с других сайтов', data.summary?.externalEntries || 0]
+  ];
+  for (const [label, value] of cards) {
+    const card = node('div', 'site-analytics-kpi');
+    card.append(node('span', '', label), node('b', '', formatNumber(value)));
+    kpis.append(card);
+  }
+
+  const sites = document.getElementById('siteAnalyticsSites');
+  sites.replaceChildren();
+  for (const site of data.sites || []) {
+    const card = node('div', 'site-analytics-site');
+    const link = node('a', '', site.name);
+    link.href = site.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    card.append(link, node('b', '', formatNumber(site.pageViews)), node('span', '', site.host));
+    card.append(node('span', '', `Внешние переходы: ${formatNumber(site.externalEntries)}`));
+    sites.append(card);
+  }
+
+  const chart = document.getElementById('siteAnalyticsChart');
+  chart.replaceChildren();
+  const daily = data.daily || [];
+  const max = Math.max(1, ...daily.map(item => Number(item.pageViews) || 0));
+  if (!daily.length) chart.append(node('p', 'site-analytics-empty', 'Пока нет просмотров за выбранный период.'));
+  for (const item of daily) {
+    const wrap = node('div', 'site-analytics-bar-wrap');
+    const bar = node('div', 'site-analytics-bar');
+    bar.style.height = Math.max(3, Math.round((Number(item.pageViews) / max) * 104)) + 'px';
+    bar.title = `${item.date}: ${formatNumber(item.pageViews)} просмотров`;
+    wrap.append(bar, node('span', 'site-analytics-bar-date', String(item.date).slice(5)));
+    chart.append(wrap);
+  }
+
+  const lists = document.getElementById('siteAnalyticsLists');
+  lists.replaceChildren();
+  renderList(lists, 'Популярные страницы', data.topPages || [], item => `${item.host}${item.path}`);
+  renderList(lists, 'Источники переходов', data.referrers || []);
+  renderList(lists, 'Страны', data.countries || []);
+  renderList(lists, 'Устройства', data.devices || []);
+  document.getElementById('siteAnalyticsNote').textContent =
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Cloudflare Web Analytics. Уникальные посетители не подсчитываются этим экраном; «переходы с других сайтов» — отдельный показатель Cloudflare, а не число уникальных людей.`;
+}
+
+async function runAnalytics() {
+  if (analyticsBusy || auth.currentUser?.uid !== ADMIN_UID) return;
+  analyticsBusy = true;
+  const button = document.getElementById('siteAnalyticsRefresh');
+  const message = document.getElementById('siteAnalyticsMessage');
+  if (button) { button.disabled = true; button.textContent = 'Загружаем…'; }
+  if (message) { message.hidden = false; setAnalyticsMessage('Загружаем агрегированную статистику…'); }
+  try {
+    const token = await auth.currentUser.getIdToken();
+    const rangeDays = Number(document.getElementById('siteAnalyticsRange')?.value) === 30 ? 30 : 7;
+    const response = await fetch('/api/site-analytics', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rangeDays })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Не удалось загрузить статистику.');
+    renderAnalytics(data);
+  } catch (error) {
+    setAnalyticsMessage(error.message || 'Не удалось загрузить статистику.', true);
+  } finally {
+    analyticsBusy = false;
+    if (button) { button.disabled = false; button.textContent = '↻ Обновить'; }
   }
 }
 
 onAuthStateChanged(auth, user => {
   if (user?.uid === ADMIN_UID) {
-    ensurePanel();
+    ensureHealthPanel();
+    ensureAnalyticsPanel();
+    runHealthCheck();
+    runAnalytics();
   } else {
     document.getElementById('siteHealthPanel')?.remove();
+    document.getElementById('siteAnalyticsPanel')?.remove();
+    healthPanel = null;
+    analyticsPanel = null;
   }
 });

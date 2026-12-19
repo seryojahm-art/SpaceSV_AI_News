@@ -2,6 +2,7 @@ import { json, requireAdmin } from './_auth.js';
 
 const SITES = [
   { id: 'spacesv', name: 'SpaceSV — основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
+  { id: 'spacesvWorker', name: 'SpaceSV — браузерная версия', host: 'spacesv.seryojahm.workers.dev', url: 'https://spacesv.seryojahm.workers.dev/' },
   { id: 'lovable', name: 'SpaceSV — Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
   { id: 'aiNews', name: 'SpaceSV — новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
 ];
@@ -60,6 +61,22 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         count
         dimensions { requestHost deviceType }
       }
+      browsers: rumPageloadEventsAdaptiveGroups(
+        limit: 30
+        filter: { date_geq: $start, date_leq: $end }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { requestHost userAgentBrowser }
+      }
+      systems: rumPageloadEventsAdaptiveGroups(
+        limit: 30
+        filter: { date_geq: $start, date_leq: $end }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions { requestHost userAgentOs }
+      }
     }
   }
 }`;
@@ -103,7 +120,8 @@ export async function onRequestPost({ request, env }) {
 
   let input = {};
   try { input = await request.json(); } catch {}
-  const rangeDays = Number(input.rangeDays) === 30 ? 30 : 7;
+  const requestedRange = Number(input.rangeDays);
+  const rangeDays = [7, 30, 90].includes(requestedRange) ? requestedRange : 7;
   const start = utcDate(rangeDays - 1);
   const end = utcDate(0);
 
@@ -164,6 +182,8 @@ export async function onRequestPost({ request, env }) {
     const referrers = sumBy((account.referrers || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.refererHost), row => row.dimensions.refererHost).slice(0, 8);
     const countries = sumBy((account.countries || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.countryName), row => row.dimensions.countryName).slice(0, 8);
     const devices = sumBy((account.devices || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.deviceType), row => row.dimensions.deviceType).slice(0, 6);
+    const browsers = sumBy((account.browsers || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.userAgentBrowser), row => row.dimensions.userAgentBrowser).slice(0, 8);
+    const systems = sumBy((account.systems || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.userAgentOs), row => row.dimensions.userAgentOs).slice(0, 8);
 
     return json({
       configured: true,
@@ -179,6 +199,8 @@ export async function onRequestPost({ request, env }) {
       referrers,
       countries,
       devices,
+      browsers,
+      systems,
       checkedAt: new Date().toISOString(),
       note: 'Показываются агрегированные просмотры страниц. Уникальные посетители здесь не оцениваются; показатель «переходы извне» — входы с другого сайта по определению Cloudflare.'
     });

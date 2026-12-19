@@ -1,15 +1,14 @@
-// Replace the values below with the config from your SEPARATE Firebase project.
-// Firebase web config is intended for client apps; database rules protect the data.
+// Firebase web config is public client configuration; protect data with Firebase Security Rules.
 export const firebaseConfig = {
-  apiKey: "PASTE_FIREBASE_WEB_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDo31J_yRWbBD9EB8gKSpNC2u7FA2R4spk",
+  authDomain: "spacesv-ai.firebaseapp.com",
+  databaseURL: "https://spacesv-ai-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "spacesv-ai",
+  storageBucket: "spacesv-ai.firebasestorage.app",
+  messagingSenderId: "809285579043",
+  appId: "1:809285579043:web:5e33675204f8bbbc5d9c96",
+  measurementId: "G-JL1MDY10Q7"
 };
 
-// After creating your author account in Firebase Authentication, paste its UID here.
-// The same UID must be used in firestore.rules and storage.rules.
-export const ADMIN_UID = "PASTE_ADMIN_USER_UID_HERE";
+export const ADMIN_UID = "SsN3AoFSc0gOBNHraeSLWzOCcif2";
 export const firebaseConfigured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_") || String(v).startsWith("YOUR_")) && !ADMIN_UID.includes("PASTE_");

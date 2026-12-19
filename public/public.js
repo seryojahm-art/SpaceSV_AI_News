@@ -27,24 +27,78 @@ Object.assign(words.id,{aboutEyebrow:'TENTANG PROYEK',aboutTitle:'SpaceSV — as
 Object.assign(words.hi,{aboutEyebrow:'परियोजना के बारे में',aboutTitle:'SpaceSV — खगोल विज्ञान सबके करीब',aboutText:'SpaceSV एक स्वतंत्र खगोल विज्ञान परियोजना है, जिसका उद्देश्य अंतरिक्ष की खोज, खगोलीय पिंडों का अवलोकन और खगोल विज्ञान को अधिक सुलभ बनाना है। यहां ऐप की खबरें, बदलाव और सार्वजनिक विकास योजनाएं साझा की जाती हैं।',aboutVisit:'SpaceSV खोलें',aboutMore:'परियोजना के बारे में और जानें',aboutCaption:'SpaceSV के साथ ब्रह्मांड का अन्वेषण करें'});
 Object.assign(words.sw,{aboutEyebrow:'KUHUSU MRADI',aboutTitle:'SpaceSV — elimu ya anga karibu zaidi',aboutText:'SpaceSV ni mradi huru wa elimu ya anga unaolenga kuchunguza nafasi, kutazama vitu vya angani na kufanya elimu ya astronomia ipatikane kwa urahisi. Hapa tunashiriki habari za programu, mabadiliko na mipango ya maendeleo iliyo wazi.',aboutVisit:'Tembelea SpaceSV',aboutMore:'Zaidi kuhusu mradi',aboutCaption:'Chunguza Ulimwengu pamoja na SpaceSV'});
 
-const savedLanguage = localStorage.getItem('ssv_news_lang');
+
+const filterWords = {
+ru:{searchPlaceholder:'Поиск по новостям…',filterAll:'Все типы',filterPlanned:'Планы',filterReleased:'Выпущено',sortNewest:'Сначала новые',sortOldest:'Сначала старые',filterReset:'Сбросить',noResults:'Ничего не найдено',noResultsCopy:'Измени запрос или фильтр и попробуй ещё раз.',networkTitle:'Сайты SpaceSV',networkCopy:'Официальные страницы и версии проекта в одном месте.',networkLinks:'сайта',networkMain:'Основной сайт',networkBrowser:'Браузерная версия',networkLovable:'Дополнительная версия',networkNews:'Новостной центр'},
+hy:{searchPlaceholder:'Որոնել նորություններ…',filterAll:'Բոլոր տեսակները',filterPlanned:'Ծրագրեր',filterReleased:'Թողարկված',sortNewest:'Նորերը սկզբում',sortOldest:'Հները սկզբում',filterReset:'Մաքրել',noResults:'Ոչինչ չի գտնվել',noResultsCopy:'Փոխիր որոնումը կամ ֆիլտրը և փորձիր կրկին։',networkTitle:'SpaceSV կայքեր',networkCopy:'Նախագծի պաշտոնական էջերն ու տարբերակները մեկ տեղում։',networkLinks:'կայք',networkMain:'Հիմնական կայք',networkBrowser:'Բրաուզերային տարբերակ',networkLovable:'Լրացուցիչ տարբերակ',networkNews:'Նորությունների կենտրոն'},
+en:{searchPlaceholder:'Search news…',filterAll:'All types',filterPlanned:'Planned',filterReleased:'Released',sortNewest:'Newest first',sortOldest:'Oldest first',filterReset:'Reset',noResults:'No matches found',noResultsCopy:'Change your search or filter and try again.',networkTitle:'SpaceSV websites',networkCopy:'Official project pages and versions in one place.',networkLinks:'sites',networkMain:'Main website',networkBrowser:'Browser version',networkLovable:'Additional version',networkNews:'News center'},
+zh:{searchPlaceholder:'搜索新闻…',filterAll:'所有类型',filterPlanned:'计划中',filterReleased:'已发布',sortNewest:'最新优先',sortOldest:'最早优先',filterReset:'重置',noResults:'没有找到结果',noResultsCopy:'请更改搜索内容或筛选条件。',networkTitle:'SpaceSV 网站',networkCopy:'在这里查看项目的官方页面和版本。',networkLinks:'个网站',networkMain:'主网站',networkBrowser:'浏览器版本',networkLovable:'备用版本',networkNews:'新闻中心'},
+ja:{searchPlaceholder:'ニュースを検索…',filterAll:'すべて',filterPlanned:'予定',filterReleased:'公開済み',sortNewest:'新しい順',sortOldest:'古い順',filterReset:'リセット',noResults:'一致する項目はありません',noResultsCopy:'検索語またはフィルターを変更してください。',networkTitle:'SpaceSV のサイト',networkCopy:'プロジェクトの公式ページと各バージョン。',networkLinks:'サイト',networkMain:'メインサイト',networkBrowser:'ブラウザー版',networkLovable:'追加バージョン',networkNews:'ニュースセンター'},
+kk:{searchPlaceholder:'Жаңалықтардан іздеу…',filterAll:'Барлық түрі',filterPlanned:'Жоспарлар',filterReleased:'Шығарылды',sortNewest:'Жаңасы алдымен',sortOldest:'Ескісі алдымен',filterReset:'Тазарту',noResults:'Нәтиже табылмады',noResultsCopy:'Іздеуді немесе сүзгіні өзгертіңіз.',networkTitle:'SpaceSV сайттары',networkCopy:'Жобаның ресми беттері мен нұсқалары бір жерде.',networkLinks:'сайт',networkMain:'Негізгі сайт',networkBrowser:'Браузер нұсқасы',networkLovable:'Қосымша нұсқа',networkNews:'Жаңалықтар орталығы'},
+ky:{searchPlaceholder:'Жаңылыктардан издөө…',filterAll:'Бардык түрү',filterPlanned:'Пландар',filterReleased:'Чыкты',sortNewest:'Жаңылары биринчи',sortOldest:'Эскилери биринчи',filterReset:'Тазалоо',noResults:'Эч нерсе табылган жок',noResultsCopy:'Издөөнү же чыпканы өзгөртүңүз.',networkTitle:'SpaceSV сайттары',networkCopy:'Долбоордун расмий барактары жана версиялары бир жерде.',networkLinks:'сайт',networkMain:'Негизги сайт',networkBrowser:'Браузер версиясы',networkLovable:'Кошумча версия',networkNews:'Жаңылыктар борбору'},
+id:{searchPlaceholder:'Cari berita…',filterAll:'Semua jenis',filterPlanned:'Direncanakan',filterReleased:'Dirilis',sortNewest:'Terbaru dahulu',sortOldest:'Terlama dahulu',filterReset:'Atur ulang',noResults:'Tidak ada hasil',noResultsCopy:'Ubah pencarian atau filter lalu coba lagi.',networkTitle:'Situs SpaceSV',networkCopy:'Halaman dan versi resmi proyek di satu tempat.',networkLinks:'situs',networkMain:'Situs utama',networkBrowser:'Versi browser',networkLovable:'Versi tambahan',networkNews:'Pusat berita'},
+hi:{searchPlaceholder:'समाचार खोजें…',filterAll:'सभी प्रकार',filterPlanned:'योजनाबद्ध',filterReleased:'जारी',sortNewest:'नए पहले',sortOldest:'पुराने पहले',filterReset:'रीसेट',noResults:'कोई परिणाम नहीं',noResultsCopy:'खोज या फ़िल्टर बदलकर फिर प्रयास करें।',networkTitle:'SpaceSV वेबसाइटें',networkCopy:'परियोजना के आधिकारिक पेज और संस्करण एक जगह।',networkLinks:'साइटें',networkMain:'मुख्य वेबसाइट',networkBrowser:'ब्राउज़र संस्करण',networkLovable:'अतिरिक्त संस्करण',networkNews:'समाचार केंद्र'},
+sw:{searchPlaceholder:'Tafuta habari…',filterAll:'Aina zote',filterPlanned:'Imepangwa',filterReleased:'Imetolewa',sortNewest:'Mpya kwanza',sortOldest:'Za zamani kwanza',filterReset:'Weka upya',noResults:'Hakuna matokeo',noResultsCopy:'Badilisha utafutaji au kichujio ujaribu tena.',networkTitle:'Tovuti za SpaceSV',networkCopy:'Kurasa rasmi na matoleo ya mradi sehemu moja.',networkLinks:'tovuti',networkMain:'Tovuti kuu',networkBrowser:'Toleo la kivinjari',networkLovable:'Toleo la ziada',networkNews:'Kituo cha habari'}
+};
+for (const [locale, values] of Object.entries(filterWords)) Object.assign(words[locale], values);
+
+let savedLanguage = 'ru';
+try { savedLanguage = localStorage.getItem('ssv_news_lang') || 'ru'; } catch {}
 let language = ['ru','hy','en','zh','ja','kk','ky','id','hi','sw'].includes(savedLanguage) ? savedLanguage : 'ru';
 const langSelect = document.getElementById('languageSelect');
 const grid = document.getElementById('newsGrid');
+const searchInput = document.getElementById('newsSearch');
+const kindFilter = document.getElementById('newsKindFilter');
+const sortFilter = document.getElementById('newsSortFilter');
+const resetFilter = document.getElementById('newsReset');
 let lastNews = [];
 
 function setLanguage(next) {
   language = words[next] ? next : 'ru';
-  localStorage.setItem('ssv_news_lang', language);
+  try { localStorage.setItem('ssv_news_lang', language); } catch {}
   document.documentElement.lang = language;
-  langSelect.value = language;
+  if (langSelect) langSelect.value = language;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.dataset.i18n;
     if (words[language][key]) el.innerHTML = words[language][key];
   });
-  render(lastNews);
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (words[language][key]) el.setAttribute('placeholder', words[language][key]);
+  });
+  window.dispatchEvent(new CustomEvent('spacesv:languagechange', { detail: { language } }));
+  applyFilters();
 }
-langSelect.addEventListener('change', event => setLanguage(event.target.value));
+langSelect?.addEventListener('change', event => setLanguage(event.target.value));
+
+function dateValue(value) {
+  const date = value?.toDate ? value.toDate() : new Date(value || 0);
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+}
+function applyFilters() {
+  const term = String(searchInput?.value || '').trim().toLocaleLowerCase();
+  const kind = kindFilter?.value || 'all';
+  const order = sortFilter?.value || 'newest';
+  const filtered = lastNews.filter(item => {
+    if (kind !== 'all' && (item.kind === 'released' ? 'released' : 'planned') !== kind) return false;
+    if (!term) return true;
+    const fields = ['title','summary','body','title_ru','title_en','title_hy','summary_ru','summary_en','summary_hy','body_ru','body_en','body_hy'];
+    return fields.some(key => String(item[key] || '').toLocaleLowerCase().includes(term));
+  });
+  filtered.sort((a,b) => order === 'oldest' ? dateValue(a.publishedAt)-dateValue(b.publishedAt) : dateValue(b.publishedAt)-dateValue(a.publishedAt));
+  render(filtered);
+  const summary = document.getElementById('newsFilterSummary');
+  if (summary) summary.textContent = filtered.length === lastNews.length ? '' : String(filtered.length) + ' / ' + String(lastNews.length);
+}
+searchInput?.addEventListener('input', applyFilters);
+kindFilter?.addEventListener('change', applyFilters);
+sortFilter?.addEventListener('change', applyFilters);
+resetFilter?.addEventListener('click', () => {
+  if (searchInput) searchInput.value = '';
+  if (kindFilter) kindFilter.value = 'all';
+  if (sortFilter) sortFilter.value = 'newest';
+  applyFilters();
+});
 
 function formatDate(value) {
   try {
@@ -63,7 +117,10 @@ function render(items) {
     return;
   }
   if (!items.length) {
-    grid.innerHTML = emptyCard(words[language].empty, words[language].emptyCopy);
+    const filtered = lastNews.length > 0 && (Boolean(searchInput?.value) || (kindFilter?.value && kindFilter.value !== 'all'));
+    grid.innerHTML = filtered
+      ? emptyCard(words[language].noResults || words[language].empty, words[language].noResultsCopy || words[language].emptyCopy)
+      : emptyCard(words[language].empty, words[language].emptyCopy);
     return;
   }
   grid.innerHTML = items.map(item => {
@@ -96,7 +153,7 @@ async function load() {
       const dateB = b.publishedAt?.toDate ? b.publishedAt.toDate().getTime() : new Date(b.publishedAt || 0).getTime();
       return dateB - dateA;
     });
-    render(lastNews);
+    applyFilters();
   } catch (error) {
     console.error(error);
     grid.innerHTML = emptyCard(words[language].loadError, words[language].loadErrorCopy);

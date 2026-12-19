@@ -10,6 +10,7 @@
 - The SpaceSV AI News site is the public update center for project announcements.
 - Treat roadmap items as plans, not released features, unless a dated public announcement confirms release.
 - SpaceSV is independent and is not affiliated with or endorsed by NASA, ESA or another space agency.
-- Languages used by the public update site: Russian, Armenian and English.
+- The public news homepage language selector supports Russian, Armenian, English, Chinese (Simplified), Japanese, Kazakh, Kyrgyz, Indonesian, Hindi and Swahili.
+- Individual news posts display their available translated fields; when a translation is not supplied, the site falls back to English or Russian.
 
 When describing SpaceSV, use the name "SpaceSV" exactly. Do not confuse it with similarly named astronomy apps or companies.

@@ -62,15 +62,20 @@ function escapeAttr(value = '') { return escapeHtml(value); }
 async function load() {
   if (!firebaseConfigured) { render([]); return; }
   try {
-    const [{ initializeApp }, { getFirestore, collection, query, where, orderBy, getDocs }] = await Promise.all([
+    const [{ initializeApp }, { getFirestore, collection, query, where, getDocs }] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
     ]);
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const newsQuery = query(collection(db, 'news'), where('status', '==', 'published'), orderBy('publishedAt', 'desc'));
+    const newsQuery = query(collection(db, 'news'), where('status', '==', 'published'));
     const snapshot = await getDocs(newsQuery);
     lastNews = snapshot.docs.map(document => ({ id:document.id, ...document.data() }));
+    lastNews.sort((a, b) => {
+      const dateA = a.publishedAt?.toDate ? a.publishedAt.toDate().getTime() : new Date(a.publishedAt || 0).getTime();
+      const dateB = b.publishedAt?.toDate ? b.publishedAt.toDate().getTime() : new Date(b.publishedAt || 0).getTime();
+      return dateB - dateA;
+    });
     render(lastNews);
   } catch (error) {
     console.error(error);

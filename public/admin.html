@@ -21,55 +21,41 @@
     <section id="loginPanel" class="login-card">
       <div class="eyebrow"><span class="live-dot"></span> PRIVATE AUTHOR ACCESS</div>
       <h1>Панель автора</h1>
-      <p class="muted">Войди в свой аккаунт, чтобы добавлять планы будущих обновлений SpaceSV.</p>
+      <p class="muted">Войди в свой аккаунт, чтобы публиковать новости SpaceSV.</p>
       <form id="loginForm" class="stack-form">
         <label>Email<input id="emailInput" type="email" autocomplete="username" required placeholder="you@example.com"></label>
         <label>Пароль<input id="passwordInput" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
         <button class="primary-button full-button" type="submit">Войти <span>→</span></button>
       </form>
       <div id="loginMessage" class="form-message" role="status"></div>
-      <p class="tiny-note">Доступ создаётся владельцем проекта через Firebase Authentication. Открытой регистрации здесь нет.</p>
+      <p class="tiny-note">Доступ только для владельца проекта.</p>
     </section>
 
     <section id="adminPanel" class="admin-layout hidden">
       <div class="admin-heading">
-        <div><div class="eyebrow">AUTHOR WORKSPACE</div><h1>Планы и публикации</h1><p class="muted">Опиши задумку обычными словами. ИИ подготовит черновик, а публикация останется под твоим контролем.</p></div>
+        <div><div class="eyebrow">AUTHOR WORKSPACE</div><h1>Создать публикацию</h1><p class="muted">Введи свой текст. ИИ подберёт к нему концептуальную иллюстрацию. Публикация — только после твоего подтверждения.</p></div>
         <span class="secure-pill">🔒 Закрытый доступ</span>
       </div>
       <div class="admin-columns">
         <section class="panel-card">
-          <div class="panel-title"><span class="step-number">01</span><div><h2>План обновления</h2><p>Что планируется добавить в SpaceSV?</p></div></div>
-          <form id="planForm" class="stack-form">
-            <label>Короткое название (необязательно)<input id="planTitle" maxlength="120" placeholder="Например: Интерактивная 3D-карта"></label>
-            <label>Опиши будущую функцию<textarea id="planText" rows="7" required maxlength="5000" placeholder="Например: В следующем обновлении хотим добавить интерактивную 3D-карту Вселенной, поиск объектов и управление масштабом…"></textarea></label>
-            <label>Ориентировочная версия или дата (необязательно)<input id="planVersion" maxlength="80" placeholder="Например: SpaceSV 11.0 / пока не определено"></label>
-            <button class="secondary-button full-button" type="submit">Сохранить план <span>↓</span></button>
+          <div class="panel-title"><span class="step-number">01</span><div><h2>Текст новости</h2><p>Ты полностью контролируешь содержание.</p></div></div>
+          <form id="newsForm" class="stack-form">
+            <label>Заголовок<input id="newsTitle" maxlength="140" required placeholder="Например: Новая карта звёзд в SpaceSV"></label>
+            <label>Текст новости<textarea id="newsBody" rows="9" required maxlength="5000" placeholder="Напиши новость своими словами…"></textarea></label>
+            <button id="imageButton" class="primary-button full-button" type="button">Создать изображение ИИ <span>✦</span></button>
           </form>
-          <div id="planMessage" class="form-message" role="status"></div>
-          <div class="privacy-note"><span>ⓘ</span><span>Текст плана хранится в закрытой коллекции и не показывается посетителям сайта.</span></div>
+          <div id="generationMessage" class="form-message" role="status"></div>
         </section>
 
         <section class="panel-card preview-panel">
-          <div class="panel-title"><span class="step-number">02</span><div><h2>Подготовить новость</h2><p>Создание текста и концептуальной иллюстрации.</p></div></div>
-          <div class="ai-status"><span class="status-dot"></span><div><b>ИИ-генерация</b><small id="aiStatusText">Нужно подключить серверные ключи ИИ в Cloudflare.</small></div></div>
-          <button id="generateButton" class="primary-button full-button" type="button" disabled>Создать черновик с ИИ <span>✦</span></button>
-          <div id="generationMessage" class="form-message" role="status"></div>
-          <div id="draftEditor" class="draft-editor hidden">
-            <div class="draft-label">ПРЕДПРОСМОТР · РУССКИЙ</div>
-            <label>Заголовок<input id="draftTitle" maxlength="140"></label>
-            <label>Краткое описание<textarea id="draftSummary" rows="3" maxlength="400"></textarea></label>
-            <label>Текст новости<textarea id="draftBody" rows="5" maxlength="3000"></textarea></label>
-            <div class="draft-label">ИЛЛЮСТРАЦИЯ</div>
-            <div id="imagePreview" class="image-preview"><span>После подключения генерации здесь появится иллюстрация.</span></div>
-            <button id="imageButton" class="secondary-button full-button" type="button" disabled>Создать иллюстрацию <span>✧</span></button>
-            <label class="upload-label">Или загрузить свою картинку<input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
-            <div class="privacy-note"><span>ⓘ</span><span>Иллюстрация будет концептом, а не изображением уже готовой функции. Она не должна вводить читателя в заблуждение.</span></div>
-            <button id="publishButton" class="publish-button full-button" type="button">Опубликовать новость <span>↗</span></button>
-            <div id="publishMessage" class="form-message" role="status"></div>
-          </div>
+          <div class="panel-title"><span class="step-number">02</span><div><h2>Предпросмотр</h2><p>Проверь изображение до публикации.</p></div></div>
+          <div class="ai-status"><span class="status-dot"></span><div><b>ИИ-иллюстрация</b><small id="aiStatusText">Проверяем подключение…</small></div></div>
+          <div id="imagePreview" class="image-preview"><span>Здесь появится изображение к твоей новости.</span></div>
+          <label class="upload-label">Или загрузить свою картинку<input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button id="publishButton" class="publish-button full-button" type="button" disabled>Опубликовать новость <span>↗</span></button>
+          <div id="publishMessage" class="form-message" role="status"></div>
         </section>
       </div>
-      <section class="panel-card plans-list-card"><div class="panel-title"><span class="step-number">03</span><div><h2>Сохранённые планы</h2><p>Только ты можешь просматривать этот список.</p></div></div><div id="plansList" class="plans-list"><p class="muted">Пока планов нет.</p></div></section>
     </section>
   </main>
   <script type="module" src="./admin.js"></script>

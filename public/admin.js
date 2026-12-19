@@ -6,12 +6,16 @@ import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstat
 
 const $=id=>document.getElementById(id);
 const loginPanel=$('loginPanel'),adminPanel=$('adminPanel');
-let auth,db,storage,currentUser=null,imageDataUrl=null,imageReady=true;
+let auth,db,storage,currentUser=null,imageDataUrl=null,imageReady=true,initialAuthChecked=false;
 function message(id,text,error=false){$(id).textContent=text;$(id).style.color=error?'#ff9caa':'#73e0eb';}
 function ensureConfigured(){if(!firebaseConfigured){message('loginMessage','Сначала настрой firebase-config.js и правила Firebase.',true);$('loginForm').querySelector('button').disabled=true;return false;}return true;}
 if(ensureConfigured()){
  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app);
  onAuthStateChanged(auth,async user=>{
+  if(!initialAuthChecked){
+   initialAuthChecked=true;
+   if(user){await signOut(auth);return;}
+  }
   currentUser=user;
   if(!user){loginPanel.classList.remove('hidden');adminPanel.classList.add('hidden');$('logoutButton').classList.add('hidden');return;}
   if(user.uid!==ADMIN_UID){await signOut(auth);message('loginMessage','У этого аккаунта нет прав автора.',true);return;}
@@ -64,4 +68,17 @@ $('publishButton').addEventListener('click',async()=>{
  }catch(err){message('publishMessage',err.message,true);btn.disabled=false;}
 });
 function showEmptyImage(){const box=$('imagePreview');box.replaceChildren();const span=document.createElement('span');span.textContent='Здесь появится найденное фото.';box.append(span);$('imageAttribution').textContent='';$('imageAttribution').removeAttribute('href');}
-async function loadApiStatus(){ $('imageButton').disabled=false; $('aiStatusText').textContent='Поиск разрешённых фотографий в Wikimedia Commons. ИИ-генерация не используется.'; }
+async function loadApiStatus(){
+ $('imageButton').disabled=true;
+ $('aiStatusText').textContent='Проверяем серверную защиту…';
+ try{
+  const token=await currentUser.getIdToken(true);
+  const res=await fetch('/api/status',{method:'POST',headers:{'Authorization':`Bearer ${token}`}});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error||`HTTP ${res.status}`);
+  $('imageButton').disabled=false;
+  $('aiStatusText').textContent='Защита работает. Поиск разрешённых фотографий: Wikimedia Commons.';
+ }catch(err){
+  $('aiStatusText').textContent='Ошибка серверной проверки: '+err.message;
+ }
+}

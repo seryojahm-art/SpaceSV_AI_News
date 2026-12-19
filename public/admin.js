@@ -70,7 +70,7 @@ $('publishButton').addEventListener('click',async()=>{
   const imageUrl=imageDataUrl;
   const record={imageAttribution:$('imageAttribution').textContent||'',imageSourcePage:$('imageAttribution').href||'',status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:title,summary_en:body.slice(0,240),body_en:body,title_hy:title,summary_hy:body.slice(0,240),body_hy:body,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
   await addDoc(collection(db,'news'),record);
-  message('publishMessage','Готово! Новость опубликована на сайте SpaceSV AI News.');
+  message('publishMessage','Готово! Новость опубликована на сайте SpaceSV AI News.');await loadManagedNews();
   $('newsForm').reset();$('imageUpload').value='';imageDataUrl=null;showEmptyImage();$('publishButton').disabled=true;
  }catch(err){message('publishMessage',err.message,true);btn.disabled=false;}
 });

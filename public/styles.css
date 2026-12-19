@@ -186,3 +186,23 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .author-draft-status{font-size:9px;color:#80dcbf;margin:11px 0 0}
 .author-draft-status.is-error{color:#ff9eac}
 @media(max-width:680px){.author-draft-tools{padding:17px}.author-draft-head{flex-direction:column}.author-draft-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.author-draft-actions button{width:100%}.author-draft-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* SpaceSV owner AI technical copilot */
+.site-ai-assistant{margin:0 0 18px;padding:22px}
+.site-ai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.site-ai-head h2{font-size:20px;color:#f0f5ff;margin:8px 0 5px}
+.site-ai-head .muted{margin:0;max-width:650px}
+.site-ai-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.site-ai-suggestions button{font-size:9px;padding:9px 12px}
+.site-ai-messages{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(4,10,22,.58)}
+.site-ai-message{max-width:92%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(21,34,57,.8)}
+.site-ai-message.from-user{align-self:flex-end;background:rgba(40,65,99,.65);border-color:rgba(104,190,227,.25)}
+.site-ai-message b{display:block;font-size:9px;color:#8de6ed;margin-bottom:6px}
+.site-ai-message p{margin:0;color:#d9e5f5;font-size:11px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.site-ai-compose{display:flex;align-items:stretch;gap:9px;margin-top:10px}
+.site-ai-compose textarea{flex:1;min-width:0;resize:vertical;padding:13px;border:1px solid rgba(140,171,218,.2);border-radius:11px;background:rgba(5,12,24,.85);color:var(--text);font:12px/1.5 Inter,sans-serif}
+.site-ai-compose textarea:focus{outline:none;border-color:#65e8f1;box-shadow:0 0 0 3px rgba(101,232,241,.08)}
+.site-ai-compose button{flex:none;min-width:125px}
+.site-ai-status{font-size:9px;color:var(--muted);margin:10px 0 0}
+.site-ai-status.is-error{color:#ff9eac}
+@media(max-width:680px){.site-ai-assistant{padding:17px}.site-ai-compose{flex-direction:column}.site-ai-compose button{width:100%;min-height:46px}.site-ai-message{max-width:100%}.site-ai-suggestions{display:grid;grid-template-columns:1fr}.site-ai-suggestions button{width:100%;text-align:left}}

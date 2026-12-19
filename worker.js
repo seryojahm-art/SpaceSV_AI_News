@@ -11,8 +11,8 @@ async function addPublicAssistant(response,pathname){
   const type=response.headers.get("Content-Type")||"";
   if(!type.includes("text/html")||pathname==="/admin.html")return response;
   let html=await response.text();
-  if(!html.includes("space-assistant.css")&&html.includes("</head>"))html=html.replace("</head>",'<link rel="stylesheet" href="/space-assistant.css">\\n</head>');
-  if(!html.includes("space-assistant.js")&&html.includes("</body>"))html=html.replace("</body>",'<script defer src="/space-assistant.js"></script>\\n</body>');
+  if(!html.includes("space-assistant.css")&&html.includes("</head>"))html=html.replace("</head>",'<link rel="stylesheet" href="/space-assistant.css"></head>');
+  if(!html.includes("space-assistant.js")&&html.includes("</body>"))html=html.replace("</body>",'<script defer src="/space-assistant.js"></script></body>');
   const headers=new Headers(response.headers);headers.delete("Content-Length");
   return new Response(html,{status:response.status,statusText:response.statusText,headers});
 }

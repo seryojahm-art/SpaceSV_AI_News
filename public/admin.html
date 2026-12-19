@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261219-9" />
+  <link rel="stylesheet" href="/styles.css?v=20261219-10" />
 </head>
 <body>
   <div class="cosmic-bg"></div>
@@ -42,7 +42,7 @@
           <div class="panel-title"><span class="step-number">01</span><div><h2>Текст новости</h2><p>Ты полностью контролируешь содержание.</p></div></div>
           <form id="newsForm" class="stack-form">
             <label>Заголовок<input id="newsTitle" maxlength="140" required placeholder="Например: Новая карта звёзд в SpaceSV"></label>
-            <label>Текст новости<textarea id="newsBody" rows="9" required maxlength="5000" placeholder="Напиши новость своими словами…"></textarea></label>
+            <label>Текст новости<textarea id="newsBody" rows="7" required maxlength="5000" placeholder="Напиши новость своими словами…"></textarea></label><button id="translateNewsButton" class="secondary-button full-button" type="button">✦ Подготовить RU / EN / HY с помощью ИИ</button><div id="translateMessage" class="form-message" role="status"></div><details class="translation-editor"><summary>Языковые версии публикации</summary><label>Заголовок · Русский<input id="titleRu" maxlength="140" placeholder="Русский заголовок"></label><label>Текст · Русский<textarea id="bodyRu" rows="5" maxlength="5000" placeholder="Русский текст"></textarea></label><label>Title · English<input id="titleEn" maxlength="140" placeholder="English title"></label><label>Body · English<textarea id="bodyEn" rows="5" maxlength="5000" placeholder="English text"></textarea></label><label>Վերնագիր · Հայերեն<input id="titleHy" maxlength="140" placeholder="Հայերեն վերնագիր"></label><label>Տեքստ · Հայերեն<textarea id="bodyHy" rows="5" maxlength="5000" placeholder="Հայերեն տեքստ"></textarea></label></details>
             <button id="imageButton" class="primary-button full-button" type="button">Найти разрешённое фото <span>✦</span></button>
           </form>
           <div id="generationMessage" class="form-message" role="status"></div>
@@ -59,6 +59,6 @@
       <div class="publish-dock"><div class="publish-dock-copy"><b>Готово к публикации?</b><span>Сначала найди фото с разрешённой лицензией, затем нажми «Опубликовать».</span><div id="publishMessage" class="form-message" role="status"></div></div><button id="publishButton" class="publish-button" type="button" disabled>Опубликовать новость <span>↗</span></button></div>
     </section>
   </main>
-  <script type="module" src="/admin.js?v=20261219-9"></script>
+  <script type="module" src="/admin.js?v=20261219-10"></script>
 </body>
 </html>

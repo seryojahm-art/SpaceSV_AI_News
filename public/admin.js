@@ -2,15 +2,14 @@ import { firebaseConfig, ADMIN_UID, firebaseConfigured } from './firebase-config
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const $=id=>document.getElementById(id);
 const loginPanel=$('loginPanel'),adminPanel=$('adminPanel');
-let auth,db,storage,currentUser=null,imageDataUrl=null,imageReady=true,initialAuthChecked=false;
+let auth,db,currentUser=null,imageDataUrl=null,initialAuthChecked=false;
 function message(id,text,error=false){$(id).textContent=text;$(id).style.color=error?'#ff9caa':'#73e0eb';}
 function ensureConfigured(){if(!firebaseConfigured){message('loginMessage','Сначала настрой firebase-config.js и правила Firebase.',true);$('loginForm').querySelector('button').disabled=true;return false;}return true;}
 if(ensureConfigured()){
- const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app);
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
  onAuthStateChanged(auth,async user=>{
   if(!initialAuthChecked){
    initialAuthChecked=true;
@@ -44,10 +43,22 @@ $('imageButton').addEventListener('click',async()=>{
 });
 $('imageUpload').addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;
- if(file.size>5*1024*1024){message('publishMessage','Максимальный размер изображения — 5 МБ.',true);return;}
+ if(file.size>4*1024*1024){message('publishMessage','Максимальный размер исходного изображения — 4 МБ.',true);e.target.value='';return;}
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){message('publishMessage','Поддерживаются PNG, JPG и WebP.',true);return;}
- const reader=new FileReader();reader.onload=()=>{imageDataUrl=reader.result;showImage(imageDataUrl);$('publishButton').disabled=false;};reader.readAsDataURL(file);
+ const reader=new FileReader();reader.onload=async()=>{try{message('publishMessage','Подготавливаем изображение…');imageDataUrl=await compressImage(reader.result);showImage(imageDataUrl);$('publishButton').disabled=false;message('publishMessage','Фото готово. Можно публиковать.');}catch(err){message('publishMessage',err.message,true);$('publishButton').disabled=true;}};reader.readAsDataURL(file);
 });
+
+async function compressImage(dataUrl){
+ const img=new Image();img.src=dataUrl;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Не удалось прочитать изображение.'));});
+ const canvas=document.createElement('canvas');let scale=Math.min(1,1600/Math.max(img.width,img.height));
+ for(let attempt=0;attempt<8;attempt++){
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  for(const quality of [0.78,0.68,0.58,0.48]){const out=canvas.toDataURL('image/jpeg',quality);if(out.length<720000)return out;}
+  scale*=0.78;
+ }
+ throw new Error('Не удалось уменьшить фото до безопасного размера. Попробуй другое изображение.');
+}
 function showImage(src){const box=$('imagePreview');box.replaceChildren();const img=document.createElement('img');img.alt='Предпросмотр иллюстрации';img.src=src;box.append(img);}
 $('publishButton').addEventListener('click',async()=>{
  if(!currentUser)return;
@@ -56,11 +67,7 @@ $('publishButton').addEventListener('click',async()=>{
  if(!imageDataUrl){message('publishMessage','Сначала найди фото или загрузи своё.',true);return;}
  const btn=$('publishButton');btn.disabled=true;message('publishMessage','Публикуем новость…');
  try{
-  let imageUrl=imageDataUrl;
-  if(imageDataUrl.startsWith('data:')){
-   const path=`newsImages/${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
-   const imageRef=ref(storage,path);await uploadString(imageRef,imageDataUrl,'data_url');imageUrl=await getDownloadURL(imageRef);
-  }
+  const imageUrl=imageDataUrl;
   const record={imageAttribution:$('imageAttribution').textContent||'',imageSourcePage:$('imageAttribution').href||'',status:'published',kind:'news',title_ru:title,summary_ru:body.slice(0,240),body_ru:body,title_en:title,summary_en:body.slice(0,240),body_en:body,title_hy:title,summary_hy:body.slice(0,240),body_hy:body,imageUrl,publishedAt:serverTimestamp(),createdBy:currentUser.uid};
   await addDoc(collection(db,'news'),record);
   message('publishMessage','Готово! Новость опубликована на сайте SpaceSV AI News.');

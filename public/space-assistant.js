@@ -77,6 +77,7 @@
   launch.addEventListener('click',()=>{if(didDrag){didDrag=false;return;}win.hidden?open():close();});
   root.querySelector('.ssv-ai-close').addEventListener('click',close);
   document.querySelector('#languageSelect, [data-language-select], select[name="language"]')?.addEventListener('change',applyLanguage);
+  window.addEventListener('spacesv:languagechange', applyLanguage);
   window.addEventListener('resize',()=>{const r=launch.getBoundingClientRect();place(r.left,r.top,false);});
   applyLanguage();
   requestAnimationFrame(()=>{

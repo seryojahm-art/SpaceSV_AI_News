@@ -123,6 +123,7 @@ function renderManagedNews(){
  $('overviewPublished').textContent=String(managedNews.filter(x=>x.status==='published').length);
  $('overviewDrafts').textContent=String(managedNews.filter(x=>x.status!=='published').length);
  const latest=managedNews.find(x=>x.status==='published');$('overviewLatest').textContent=latest?newsDate(latest.publishedAt||latest.createdAt):'Пока нет';
+ renderPublicationAnalytics();
  const list=$('manageNewsList');
  if(!filtered.length){list.innerHTML='<div class="manage-empty">'+(managedNews.length?'Ничего не найдено.':'Публикаций пока нет.')+'</div>';return;}
  list.innerHTML=filtered.map(item=>{
@@ -131,6 +132,17 @@ function renderManagedNews(){
   const published=item.status==='published';
   return '<article class="manage-news-item"><div class="manage-news-copy"><div class="manage-news-meta"><span class="manage-status '+(published?'is-published':'is-hidden')+'">'+(published?'Опубликовано':'Скрыто')+'</span><span>'+safeText(newsDate(item.publishedAt||item.createdAt))+'</span></div><h3>'+safeText(title)+'</h3><p>'+safeText(body.slice(0,180))+(body.length>180?'…':'')+'</p></div><div class="manage-news-actions"><button type="button" class="secondary-button" data-edit-news="'+safeText(item.id)+'">Изменить</button><button type="button" class="secondary-button" data-toggle-news="'+safeText(item.id)+'">'+(published?'Скрыть':'Опубликовать')+'</button><button type="button" class="danger-button" data-delete-news="'+safeText(item.id)+'">Удалить</button></div></article>';
  }).join('');
+}
+
+function renderPublicationAnalytics(){
+ const now=new Date(),months=[];
+ for(let offset=5;offset>=0;offset--){const d=new Date(now.getFullYear(),now.getMonth()-offset,1);months.push({year:d.getFullYear(),month:d.getMonth(),label:new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(d).replace('.',''),count:0});}
+ const published=managedNews.filter(x=>x.status==='published');
+ for(const item of published){const raw=item.publishedAt||item.createdAt;const d=raw?.toDate?raw.toDate():new Date(raw||0);const bucket=months.find(m=>m.year===d.getFullYear()&&m.month===d.getMonth());if(bucket)bucket.count++;}
+ const max=Math.max(1,...months.map(m=>m.count));
+ $('monthlyPublicationChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="month-bar-value">'+m.count+'</div><div class="month-bar-track"><i style="height:'+Math.max(5,Math.round(m.count/max*100))+'%"></i></div><span>'+safeText(m.label)+'</span></div>').join('');
+ const langs=[{key:'ru',name:'Русский',check:x=>!!(x.body_ru||x.summary_ru)},{key:'en',name:'English',check:x=>!!(x.body_en||x.summary_en)},{key:'hy',name:'Հայերեն',check:x=>!!(x.body_hy||x.summary_hy)}];
+ $('languageCoverage').innerHTML=langs.map(l=>{const count=published.filter(l.check).length,pct=published.length?Math.round(count/published.length*100):0;return '<div class="language-row"><div><b>'+l.name+'</b><span>'+count+' / '+published.length+'</span></div><div class="language-track"><i style="width:'+pct+'%"></i></div><small>'+pct+'%</small></div>';}).join('')||'<p class="analytics-empty">Пока нет опубликованных записей.</p>';
 }
 async function loadManagedNews(){
  if(!currentUser)return;

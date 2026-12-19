@@ -98,10 +98,15 @@ function setManageMessage(text,error=false){const el=$('manageNewsMessage');if(e
 function newsDate(value){try{const d=value?.toDate?value.toDate():new Date(value);return Number.isNaN(d.getTime())?'Дата неизвестна':new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'}).format(d);}catch{return'Дата неизвестна';}}
 function renderManagedNews(){
  const queryText=($('newsSearch')?.value||'').trim().toLowerCase();
- const filtered=managedNews.filter(item=>[item.title_ru,item.title_en,item.title_hy,item.body_ru,item.summary_ru].join(' ').toLowerCase().includes(queryText));
+ const statusFilter=$('newsStatusFilter')?.value||'all';
+ const filtered=managedNews.filter(item=>(statusFilter==='all'||(statusFilter==='published'?item.status==='published':item.status!=='published'))&&[item.title_ru,item.title_en,item.title_hy,item.body_ru,item.body_en,item.body_hy,item.summary_ru].join(' ').toLowerCase().includes(queryText));
  $('totalNewsCount').textContent=String(managedNews.length);
  $('publishedNewsCount').textContent=String(managedNews.filter(x=>x.status==='published').length);
  $('hiddenNewsCount').textContent=String(managedNews.filter(x=>x.status!=='published').length);
+ $('overviewTotal').textContent=String(managedNews.length);
+ $('overviewPublished').textContent=String(managedNews.filter(x=>x.status==='published').length);
+ $('overviewDrafts').textContent=String(managedNews.filter(x=>x.status!=='published').length);
+ const latest=managedNews.find(x=>x.status==='published');$('overviewLatest').textContent=latest?newsDate(latest.publishedAt||latest.createdAt):'Пока нет';
  const list=$('manageNewsList');
  if(!filtered.length){list.innerHTML='<div class="manage-empty">'+(managedNews.length?'Ничего не найдено.':'Публикаций пока нет.')+'</div>';return;}
  list.innerHTML=filtered.map(item=>{
@@ -124,18 +129,36 @@ async function loadManagedNews(){
  finally{if(refresh)refresh.disabled=false;}
 }
 $('newsSearch').addEventListener('input',renderManagedNews);
+ $('newsStatusFilter').addEventListener('change',renderManagedNews);
 $('refreshNewsButton').addEventListener('click',loadManagedNews);
 $('manageNewsList').addEventListener('click',async event=>{
- const toggle=event.target.closest('[data-toggle-news]'),remove=event.target.closest('[data-delete-news]');
- if(!toggle&&!remove)return;
+ const edit=event.target.closest('[data-edit-news]'),toggle=event.target.closest('[data-toggle-news]'),remove=event.target.closest('[data-delete-news]');
+ if(!edit&&!toggle&&!remove)return;
  if(!currentUser||currentUser.uid!==ADMIN_UID){setManageMessage('Нет прав для этого действия.',true);return;}
- const id=toggle?.dataset.toggleNews||remove?.dataset.deleteNews;
+ const id=edit?.dataset.editNews||toggle?.dataset.toggleNews||remove?.dataset.deleteNews;
  const item=managedNews.find(x=>x.id===id);if(!item)return;
+ let edited=null;
+ if(edit){
+  const title=prompt('Новый заголовок публикации:',item.title_ru||'');if(title===null)return;
+  const body=prompt('Новый текст публикации:',item.body_ru||'');if(body===null)return;
+  if(!title.trim()||!body.trim()){setManageMessage('Заголовок и текст не могут быть пустыми.',true);return;}
+  edited={title:title.trim(),body:body.trim()};
+ }
  if(remove&&!confirm('Удалить эту публикацию без возможности восстановления?'))return;
  const buttons=$('manageNewsList').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
  try{
-  if(toggle){const next=item.status==='published'?'draft':'published';await updateDoc(doc(db,'news',id),{status:next});item.status=next;setManageMessage(next==='published'?'Публикация снова видна на сайте.':'Публикация скрыта с публичного сайта.');}
-  else{await deleteDoc(doc(db,'news',id));managedNews=managedNews.filter(x=>x.id!==id);setManageMessage('Публикация удалена.');}
+  if(edit){
+   const t=edited.title,b=edited.body;
+   await updateDoc(doc(db,'news',id),{title_ru:t,title_en:t,title_hy:t,body_ru:b,body_en:b,body_hy:b,summary_ru:b.slice(0,240),summary_en:b.slice(0,240),summary_hy:b.slice(0,240),updatedAt:serverTimestamp()});
+   Object.assign(item,{title_ru:t,title_en:t,title_hy:t,body_ru:b,body_en:b,body_hy:b,summary_ru:b.slice(0,240),summary_en:b.slice(0,240),summary_hy:b.slice(0,240)});
+   setManageMessage('Публикация обновлена. Текст для EN и HY пока продублирован из RU — переводы можно добавить отдельно.');
+  }else if(toggle){
+   const next=item.status==='published'?'draft':'published';
+   await updateDoc(doc(db,'news',id),{status:next});item.status=next;
+   setManageMessage(next==='published'?'Публикация снова видна на сайте.':'Публикация скрыта с публичного сайта.');
+  }else{
+   await deleteDoc(doc(db,'news',id));managedNews=managedNews.filter(x=>x.id!==id);setManageMessage('Публикация удалена.');
+  }
   renderManagedNews();
  }catch(err){setManageMessage('Действие не выполнено: '+friendlyError(err),true);}
  finally{$('manageNewsList').querySelectorAll('button').forEach(b=>b.disabled=false);}

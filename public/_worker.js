@@ -20,6 +20,19 @@ async function addPublicAssistant(response, pathname) {
   if (!type.includes("text/html") || pathname === "/admin.html") return response;
 
   let html = await response.text();
+  const previewTheme = `<style id="spacesv-official-theme">
+:root{color-scheme:dark}
+html{background:#080b16!important}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(79,70,229,.18),transparent 42%),radial-gradient(ellipse at 95% 12%,rgba(14,165,233,.12),transparent 36%),#080b16!important;color:#edf2ff!important}
+header,nav,aside,[class*=sidebar],[class*=header]{backdrop-filter:blur(18px)}
+button,[role=button],input,textarea,select{transition:background .18s,border-color .18s,transform .18s}
+button,[role=button]{border-radius:12px!important}
+input,textarea,select{background:rgba(15,23,42,.82)!important;border:1px solid rgba(148,163,184,.24)!important;color:#f8fafc!important;border-radius:12px!important}
+[class*=card],[class*=Card],[class*=panel],[class*=Panel],[class*=section],[class*=Section]{border-color:rgba(148,163,184,.18)!important}
+</style>`;
+  if (!html.includes('spacesv-official-theme') && html.includes("</head>")) {
+    html = html.replace("</head>", previewTheme + "</head>");
+  }
   if (!html.includes("space-assistant.css") && html.includes("</head>")) {
     html = html.replace("</head>", '<link rel="stylesheet" href="/space-assistant.css"></head>');
   }

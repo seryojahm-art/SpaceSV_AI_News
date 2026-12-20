@@ -21,7 +21,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost }
       }
       daily: rumPageloadEventsAdaptiveGroups(
-        limit: 400
+        limit: 10000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [date_ASC]
       ) {
@@ -29,7 +29,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { date requestHost }
       }
       topPages: rumPageloadEventsAdaptiveGroups(
-        limit: 40
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -37,7 +37,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost requestPath }
       }
       referrers: rumPageloadEventsAdaptiveGroups(
-        limit: 40
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -45,7 +45,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost refererHost }
       }
       countries: rumPageloadEventsAdaptiveGroups(
-        limit: 60
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -53,7 +53,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost countryName }
       }
       devices: rumPageloadEventsAdaptiveGroups(
-        limit: 30
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -61,7 +61,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost deviceType }
       }
       browsers: rumPageloadEventsAdaptiveGroups(
-        limit: 30
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -69,7 +69,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost userAgentBrowser }
       }
       systems: rumPageloadEventsAdaptiveGroups(
-        limit: 30
+        limit: 1000
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [count_DESC]
       ) {
@@ -220,8 +220,9 @@ export async function onRequestPost({ request, env }) {
       name: site.name,
       host: site.host,
       url: site.url,
-      pageViews: hostMap.get(site.host)?.pageViews || 0,
-      visits: hostMap.get(site.host)?.visits || 0
+      hasData: hostMap.has(site.host),
+      pageViews: hostMap.has(site.host) ? hostMap.get(site.host).pageViews : null,
+      visits: hostMap.has(site.host) ? hostMap.get(site.host).visits : null
     }));
 
     const dailyMap = new Map();
@@ -256,8 +257,10 @@ export async function onRequestPost({ request, env }) {
       selectedSite,
       period: { start, end },
       summary: {
-        pageViews: sites.reduce((total, site) => total + site.pageViews, 0),
-        visits: sites.reduce((total, site) => total + site.visits, 0)
+        pageViews: sites.reduce((total, site) => total + (site.hasData ? site.pageViews : 0), 0),
+        visits: sites.reduce((total, site) => total + (site.hasData ? site.visits : 0), 0),
+        sitesWithData: sites.filter(site => site.hasData).length,
+        sitesWithoutData: sites.filter(site => !site.hasData).map(site => site.id)
       },
       sites,
       daily,

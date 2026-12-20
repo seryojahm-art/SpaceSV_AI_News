@@ -131,7 +131,7 @@ function ensureAnalyticsPanel() {
   analyticsPanel.id = 'siteAnalyticsPanel';
   analyticsPanel.innerHTML = `
     <div class="site-health-head">
-      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Агрегированные просмотры SpaceSV, Lovable и новостного центра.</p></div>
+      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Cloudflare Web Analytics по доменам. Данные платформы Lovable пока не импортируются.</p></div>
       <div class="site-analytics-toolbar">
         <label for="siteAnalyticsSite">Сайт</label>
         <select id="siteAnalyticsSite"><option value="all">Все сайты</option><option value="spacesv">SpaceSV — основной</option><option value="lovable">Lovable</option><option value="aiNews">Новостной центр</option></select>
@@ -255,7 +255,7 @@ function renderAnalytics(data) {
   kpis.replaceChildren();
   const cards = [
     ['Просмотры страниц', data.summary?.pageViews || 0],
-    ['Переходы с других сайтов', data.summary?.externalEntries || 0],
+    ['Визиты (Cloudflare)', data.summary?.visits || 0],
     ['Worker-запросы новостного центра', data.workerMetrics?.available ? data.workerMetrics.requests : '—'],
     ['Ошибки выполнения Worker', data.workerMetrics?.available ? data.workerMetrics.errors : '—']
   ];
@@ -274,13 +274,15 @@ function renderAnalytics(data) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     card.append(link, node('b', '', formatNumber(site.pageViews)), node('span', '', site.host));
-    card.append(node('span', '', `Внешние переходы: ${formatNumber(site.externalEntries)}`));
+    card.append(node('span', '', `Визиты: ${formatNumber(site.visits)}`));
     sites.append(card);
   }
 
 
   const workerTarget = document.getElementById('siteWorkerMetrics');
-  if (workerTarget) {
+  const workerSection = workerTarget?.closest('.site-analytics-section');
+  if (workerSection) workerSection.hidden = data.selectedSite !== 'all' && data.selectedSite !== 'aiNews';
+  if (workerTarget && !workerSection?.hidden) {
     workerTarget.replaceChildren();
     const metrics = data.workerMetrics;
     const card = node('div', 'site-analytics-site');
@@ -303,7 +305,7 @@ function renderAnalytics(data) {
   const daily = data.daily || [];
   const visibleDaily = daily.filter(item => !data.selectedSite || data.selectedSite === 'all' || item.host === (SITE_INFO.find(site => site.id === data.selectedSite)?.host));
   const max = Math.max(1, ...visibleDaily.map(item => Number(item.pageViews) || 0));
-  if (!daily.length) chart.append(node('p', 'site-analytics-empty', 'Пока нет просмотров за выбранный период.'));
+  if (!visibleDaily.length) chart.append(node('p', 'site-analytics-empty', 'Нет данных просмотров для выбранного сайта за этот период.'));
   for (const item of visibleDaily) {
     const wrap = node('div', 'site-analytics-bar-wrap');
     const bar = node('div', 'site-analytics-bar');
@@ -322,7 +324,7 @@ function renderAnalytics(data) {
   renderList(lists, 'Браузеры', data.browsers || []);
   renderList(lists, 'Операционные системы', data.systems || []);
   document.getElementById('siteAnalyticsNote').textContent =
-    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник просмотров: Cloudflare Web Analytics. Уникальные посетители отдельно не измеряются; HTTP-трафик в байтах и HTTP 4xx/5xx не представлены. Для Lovable нативная аналитика платформы пока не подключена к этой панели.`;
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable пока не подключена; нули для Lovable не означают отсутствие реальных посетителей.`;
 }
 
 async function runAnalytics() {

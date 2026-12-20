@@ -253,11 +253,14 @@ function renderAnalytics(data) {
   content.hidden = false;
   const kpis = document.getElementById('siteAnalyticsKpis');
   kpis.replaceChildren();
+  const incomplete = Number(data.summary?.sitesWithoutData || 0) > 0;
   const cards = [
-    ['Просмотры страниц', data.summary?.pageViews || 0],
-    ['Визиты (Cloudflare)', data.summary?.visits || 0],
-    ['Worker-запросы новостного центра', data.workerMetrics?.available ? data.workerMetrics.requests : '—'],
-    ['Ошибки выполнения Worker', data.workerMetrics?.available ? data.workerMetrics.errors : '—']
+    [incomplete ? 'Просмотры страниц (частичные данные)' : 'Просмотры страниц', data.summary?.pageViews ?? 0],
+    [incomplete ? 'Визиты Cloudflare (частичные данные)' : 'Визиты Cloudflare', data.summary?.visits ?? 0],
+    ...((data.selectedSite === 'all' || data.selectedSite === 'aiNews') ? [
+      ['Worker-запросы новостного центра', data.workerMetrics?.available ? data.workerMetrics.requests : '—'],
+      ['Ошибки выполнения Worker', data.workerMetrics?.available ? data.workerMetrics.errors : '—']
+    ] : [])
   ];
   for (const [label, value] of cards) {
     const card = node('div', 'site-analytics-kpi');
@@ -273,8 +276,9 @@ function renderAnalytics(data) {
     link.href = site.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    card.append(link, node('b', '', formatNumber(site.pageViews)), node('span', '', site.host));
-    card.append(node('span', '', `Визиты: ${formatNumber(site.visits)}`));
+    card.append(link, node('b', '', site.hasData ? formatNumber(site.pageViews) : 'Нет данных'));
+    card.append(node('span', '', site.host));
+    card.append(node('span', '', site.hasData ? `Визиты Cloudflare: ${formatNumber(site.visits)}` : 'Cloudflare Web Analytics не передал данные для этого домена. Это не означает ноль реальных посетителей.'));
     sites.append(card);
   }
 
@@ -323,8 +327,10 @@ function renderAnalytics(data) {
   renderList(lists, 'Устройства', data.devices || []);
   renderList(lists, 'Браузеры', data.browsers || []);
   renderList(lists, 'Операционные системы', data.systems || []);
+  const withData = Number(data.summary?.sitesWithData || 0);
+  const withoutData = Number(data.summary?.sitesWithoutData || 0);
   document.getElementById('siteAnalyticsNote').textContent =
-    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable пока не подключена; нули для Lovable не означают отсутствие реальных посетителей.`;
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. Данные получены для ${withData} из ${(data.sites || []).length} выбранных сайтов; итоговые суммы не включают домены без данных. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable не подключена: для неё показывается «Нет данных», а не фиктивный ноль. ${withoutData ? 'Часть сайтов пока не передаёт данные Cloudflare.' : ''}`;
 }
 
 async function runAnalytics() {

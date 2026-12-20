@@ -1,11 +1,12 @@
 import { onRequestGet as statusGet, onRequestPost as statusPost } from "./functions/api/status.js";
 import { onRequestPost as generateNewsPost } from "./functions/api/generate-news.js";
 import { onRequestPost as searchImagePost } from "./functions/api/search-image.js";
+import { onRequestPost as generateImagePost } from "./functions/api/generate-image.js";
 import { onRequestPost as siteHealthPost } from "./functions/api/site-health.js";
 import { onRequestPost as siteAnalyticsPost } from "./functions/api/site-analytics.js";
 import { onRequestPost as siteAssistantPost } from "./functions/api/site-assistant.js";
 import { onRequestPost as publicAssistantPost, onRequestOptions as publicAssistantOptions } from "./functions/api/public-assistant.js";
-const apiRoutes={"/api/status":{GET:statusGet,POST:statusPost},"/api/generate-news":{POST:generateNewsPost},"/api/search-image":{POST:searchImagePost},"/api/site-health":{POST:siteHealthPost},"/api/site-analytics":{POST:siteAnalyticsPost},"/api/site-assistant":{POST:siteAssistantPost},"/api/public-assistant":{POST:publicAssistantPost,OPTIONS:publicAssistantOptions}};
+const apiRoutes={"/api/status":{GET:statusGet,POST:statusPost},"/api/generate-news":{POST:generateNewsPost},"/api/search-image":{POST:searchImagePost},"/api/generate-image":{POST:generateImagePost},"/api/site-health":{POST:siteHealthPost},"/api/site-analytics":{POST:siteAnalyticsPost},"/api/site-assistant":{POST:siteAssistantPost},"/api/public-assistant":{POST:publicAssistantPost,OPTIONS:publicAssistantOptions}};
 const PRIVATE_ADMIN_PATH="/creator-ssv-8f4c2d91a7e63b50c9d2f18a6b73e405";
 function secure(response,pathname){const headers=new Headers(response.headers);headers.set("X-Content-Type-Options","nosniff");headers.set("X-Frame-Options","DENY");headers.set("Referrer-Policy","strict-origin-when-cross-origin");headers.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");if(pathname==="/admin.html")headers.set("X-Robots-Tag","noindex, nofollow");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
 async function addPublicAssistant(response,pathname){

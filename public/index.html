@@ -178,6 +178,83 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 @media(max-width:680px){.news-toolbar{grid-template-columns:1fr 1fr}.news-search{grid-column:1/-1}.news-reset{grid-column:1/-1}.site-network-section{padding:0 19px 58px}.site-network-grid{grid-template-columns:1fr}.site-network-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.site-network-card{transition:none}}
 
+  
+/* Compact news-first refresh */
+.topbar{max-width:1120px;height:68px;padding:0 24px}
+.top-actions{gap:20px}
+.nav-link{font-size:12px}
+.hero{max-width:1120px;padding:64px 24px 42px;grid-template-columns:1.05fr .95fr;gap:34px}
+.hero h1{font-size:clamp(38px,4.5vw,58px);letter-spacing:-2.6px}
+.hero-copy-text{font-size:14px;line-height:1.65;max-width:510px;margin-bottom:20px}
+.hero-visual{min-height:370px}
+.visual-stage{height:275px}
+.trust-strip,.news-section,.about-spacesv,.site-network-section,.footer{max-width:1120px}
+.news-section{padding-top:44px}
+.section-heading{margin-bottom:18px}
+.section-description{font-size:13px;line-height:1.5}
+.news-toolbar{gap:9px;margin:18px 0 12px}
+.news-search{min-height:42px}
+.news-filter{min-height:42px}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.news-card{min-width:0;overflow:hidden;border:1px solid rgba(148,174,218,.17);border-radius:17px;background:linear-gradient(155deg,rgba(20,31,51,.94),rgba(11,18,32,.96));box-shadow:0 12px 34px rgba(0,0,0,.18);transition:transform .2s,border-color .2s,box-shadow .2s}
+.news-card:hover{transform:translateY(-4px);border-color:rgba(101,232,241,.38);box-shadow:0 18px 42px rgba(0,0,0,.28)}
+.news-image{display:block;width:100%;height:168px;object-fit:cover;background:radial-gradient(circle at 50% 45%,rgba(87,151,213,.28),transparent 55%),linear-gradient(135deg,#15243d,#0b1220)}
+.news-card-content{padding:15px 16px 17px}
+.news-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#8295b2;font-size:10px}
+.news-tag{display:inline-flex;align-items:center;border:1px solid rgba(101,232,241,.24);border-radius:999px;padding:5px 9px;color:#9cebf0;background:rgba(101,232,241,.08);font-size:9px;font-weight:700}
+.news-card h3{margin:0 0 8px;color:#f1f6ff;font-size:16px;line-height:1.35;letter-spacing:-.35px}
+.news-card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#a5b4ca;font-size:12px;line-height:1.65}
+.news-reset{min-height:40px}
+.about-spacesv{padding-top:55px;padding-bottom:55px;gap:34px}
+.site-network-section{padding-top:25px;padding-bottom:45px}
+.site-network-grid{gap:12px}
+.site-network-card{padding:15px;border-radius:14px}
+.footer{padding-top:20px;padding-bottom:22px}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr;max-width:720px;padding-top:48px}
+ .hero-visual{min-height:340px}
+ .visual-stage{height:250px}
+ .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topbar{padding:0 18px}
+ .top-actions{gap:14px}
+}
+@media(max-width:600px){
+ .topbar{height:auto;min-height:64px;padding:12px 16px;align-items:flex-start;gap:10px;flex-wrap:wrap}
+ .brand{font-size:14px}
+ .brand-mark{width:33px;height:33px}
+ .top-actions{width:100%;gap:0;justify-content:space-between;flex-wrap:wrap}
+ .nav-link{font-size:11px;padding:7px 0}
+ .nav-link:after{bottom:1px}
+ .language-select{padding:8px 27px 8px 9px}
+ .hero{padding:38px 17px 28px;gap:22px}
+ .hero h1{font-size:clamp(34px,10vw,45px);letter-spacing:-1.8px;margin:14px 0}
+ .hero-copy-text{font-size:13px;line-height:1.6}
+ .hero-visual{min-height:280px;border-radius:18px}
+ .visual-stage{height:205px}
+ .halo-one{width:170px;height:170px}
+ .halo-two{width:210px;height:100px}
+ .ai-core{width:88px;height:88px;border-radius:25px}
+ .core-inner{width:62px;height:62px;border-radius:18px}
+ .trust-strip{margin-left:16px;margin-right:16px;gap:12px;flex-wrap:wrap}
+ .news-section,.about-spacesv,.site-network-section{padding-left:17px;padding-right:17px}
+ .section-heading{align-items:flex-start;gap:10px}
+ .section-heading h2{font-size:26px}
+ .section-description{font-size:12px}
+ .news-toolbar{display:grid;grid-template-columns:1fr 1fr}
+ .news-search{grid-column:1/-1}
+ .news-reset{grid-column:1/-1}
+ .news-grid{grid-template-columns:1fr;gap:13px}
+ .news-card{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch}
+ .news-image{height:100%;min-height:138px}
+ .news-card-content{padding:12px}
+ .news-meta{font-size:9px;margin-bottom:7px}
+ .news-card h3{font-size:14px;margin-bottom:6px}
+ .news-card p{-webkit-line-clamp:2;font-size:11px;line-height:1.5}
+ .about-spacesv{grid-template-columns:1fr}
+ .site-network-grid{grid-template-columns:1fr}
+ .footer{padding-left:17px;padding-right:17px;gap:10px;flex-wrap:wrap}
+}
+
   </style>
 </head>
 <body class="public-page">
@@ -189,6 +266,8 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
     </a>
     <nav class="top-actions" aria-label="Main navigation">
       <a class="nav-link active" href="#news" data-i18n="navNews">Новости</a>
+      <a class="nav-link" href="#about-spacesv" data-i18n="navAbout">О проекте</a>
+      <a class="nav-link" href="#site-network" data-i18n="navSites">Сайты</a>
       <label class="language-wrap"><span class="sr-only">Language</span>
         <select id="languageSelect" class="language-select" aria-label="Language">
           <option value="ru">Русский</option><option value="hy">Հայերեն</option><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="kk">Қазақша</option><option value="ky">Кыргызча</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी</option><option value="sw">Kiswahili</option>

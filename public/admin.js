@@ -65,8 +65,9 @@ $('generateImageButton').addEventListener('click',async()=>{
   const token=await currentUser.getIdToken();
   const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({title,text:body})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось сгенерировать изображение.');
-  imageDataUrl=data.dataUrl||data.url;
-  if(!imageDataUrl)throw new Error('Сервис не вернул изображение.');
+  const generatedImage=data.dataUrl||data.url;
+  if(!generatedImage)throw new Error('Сервис не вернул изображение.');
+  imageDataUrl=generatedImage.startsWith('data:image/')?await compressImage(generatedImage):generatedImage;
   showImage(imageDataUrl);
   $('imageAttribution').textContent='Изображение создано ИИ для этой публикации';
   $('imageAttribution').removeAttribute('href');
@@ -110,15 +111,15 @@ $('publishButton').addEventListener('click',async()=>{
 });
 function showEmptyImage(){const box=$('imagePreview');box.replaceChildren();const span=document.createElement('span');span.textContent='Здесь появится найденное фото.';box.append(span);$('imageAttribution').textContent='';$('imageAttribution').removeAttribute('href');}
 async function loadApiStatus(){
- $('imageButton').disabled=true;
+ $('imageButton').disabled=true;$('generateImageButton').disabled=true;
  $('aiStatusText').textContent='Проверяем серверную защиту…';
  try{
   const token=await currentUser.getIdToken(true);
   const res=await fetch('/api/status',{method:'POST',headers:{'Authorization':`Bearer ${token}`}});
   const data=await res.json();
   if(!res.ok) throw new Error(data.error||`HTTP ${res.status}`);
-  $('imageButton').disabled=false;
-  $('aiStatusText').textContent='Защита работает. Поиск разрешённых фотографий: Wikimedia Commons.';
+  $('imageButton').disabled=false;$('generateImageButton').disabled=false;
+  $('aiStatusText').textContent='Защита работает. Можно искать фото в Wikimedia Commons или создавать иллюстрации ИИ.';
  }catch(err){
   $('aiStatusText').textContent='Ошибка серверной проверки: '+err.message;
  }

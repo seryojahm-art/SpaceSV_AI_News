@@ -1,8 +1,7 @@
 name: Deploy SpaceSV AI News to Cloudflare
 
 on:
-  push:
-    branches: [main]
+  # Production deployment is manual: the owner reviews the preview before publishing.
   workflow_dispatch:
 
 permissions:

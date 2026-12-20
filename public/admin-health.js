@@ -10,7 +10,6 @@ let analyticsBusy = false;
 
 const SITE_INFO = [
   { id: 'spacesv', name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
-  { id: 'spacesvWorker', name: 'Браузерная версия', host: 'spacesv.seryojahm.workers.dev', url: 'https://spacesv.seryojahm.workers.dev/' },
   { id: 'lovable', name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
   { id: 'aiNews', name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
 ];
@@ -76,7 +75,6 @@ function node(tag, className, text) {
 
 const PROJECT_LINKS = [
   { name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/', icon: '✦' },
-  { name: 'Браузерная версия', host: 'spacesv.seryojahm.workers.dev', url: 'https://spacesv.seryojahm.workers.dev/', icon: '◎' },
   { name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/', icon: '◈' },
   { name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/', icon: '✧' }
 ];

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<title>История SpaceSV — путь астрономического проекта</title>
+<meta name="description" content="История SpaceSV: независимый астрономический проект, его идея, развитие, сайты, инструменты и планы. Рассказ на русском, армянском и английском.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://spacesvai.pages.dev/history.html">
+<meta property="og:type" content="article"><meta property="og:title" content="История SpaceSV — от идеи к астрономической платформе">
+<meta property="og:description" content="Узнай историю, направление и официальные сайты SpaceSV на трёх языках.">
+<meta property="og:url" content="https://spacesvai.pages.dev/history.html">
+<style>
+:root{color-scheme:dark;font:16px/1.7 Inter,system-ui,sans-serif;background:#080b14;color:#eff5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#20345c 0,transparent 55%),linear-gradient(145deg,#080b14,#0b1324 55%,#080b14)}
+a{color:#8eeaf0}header,main,footer{max-width:1050px;margin:auto;padding-left:22px;padding-right:22px}
+header{padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;color:#f3f8ff;text-decoration:none}.brand span{color:#76e8ee}
+nav{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}nav a{text-decoration:none}
+main{padding-top:54px;padding-bottom:75px}
+.hero,.panel{border:1px solid #2b4264;background:#101b30eF;border-radius:22px;padding:clamp(20px,4vw,38px);box-shadow:0 22px 70px #0005}
+.kicker{font-size:11px;letter-spacing:2px;color:#83e8ee;font-weight:800}
+h1{font-size:clamp(35px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:12px 0;color:#f5f8ff}
+.lead{font-size:17px;color:#b8c8df;max-width:760px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0 12px}
+button,select{border:1px solid #456487;background:#172944;color:#f2f7ff;border-radius:12px;padding:12px 15px;font:700 13px inherit;cursor:pointer}
+button.primary{background:linear-gradient(110deg,#78e8ed,#a9b7ff);color:#071522;border:0}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #72e7f0;outline-offset:3px}
+.note{font-size:12px;color:#91a7c6;margin-top:8px}
+.story{margin-top:22px;display:grid;gap:15px}
+.chapter{padding:20px;border:1px solid #2a3e5d;border-radius:16px;background:#0b1425}
+.chapter h2{margin:0 0 8px;color:#b8c7ff;font-size:21px}.chapter p,.chapter li{color:#c0cee3}
+.chapter p{margin:8px 0}.chapter ul{padding-left:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.site{display:block;padding:15px;border:1px solid #344d70;border-radius:13px;text-decoration:none;background:#0b1628}
+.site b,.site small{display:block}.site b{color:#f4f8ff}.site small{color:#8fa6c5;font-size:12px;margin-top:4px}
+footer{padding-top:0;padding-bottom:30px;color:#8095b3;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding-top:32px}nav{gap:10px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><span>✦</span> SpaceSV <span>AI News</span></a><nav><a href="/">Новости</a><a href="https://spacesv.pages.dev/">Главный сайт</a><a href="/faq.html">FAQ</a></nav></header>
+<main>
+<section class="hero">
+<div class="kicker">THE STORY BEHIND THE PROJECT · SPACESV</div>
+<h1 id="pageTitle">История SpaceSV</h1>
+<p class="lead" id="pageLead">От интереса к Вселенной — к независимому цифровому астрономическому проекту.</p>
+<div class="controls">
+<label for="lang">Язык рассказа</label>
+<select id="lang" aria-label="Язык рассказа"><option value="ru">Русский</option><option value="hy">Հայերեն</option><option value="en">English</option></select>
+<button class="primary" id="tell">✦ Рассказать историю SpaceSV</button>
+<button id="speak">▶ Озвучить</button>
+<button id="stop" disabled>■ Стоп</button>
+</div>
+<p class="note" id="assistantNote">Интерактивный гид рассказывает подготовленную историю проекта. Озвучивание использует голос устройства, если он доступен.</p>
+</section>
+<section class="story" id="story" aria-live="polite"></section>
+<section class="panel" style="margin-top:18px">
+<h2 id="sitesTitle">Официальные сайты и страницы SpaceSV</h2>
+<p id="sitesLead">Каждый адрес выполняет свою задачу в экосистеме проекта.</p>
+<div class="grid">
+<a class="site" href="https://spacesv.pages.dev/"><b>🌌 SpaceSV — главный сайт</b><small>Основная публичная точка входа проекта.</small></a>
+<a class="site" href="https://spacesvai.pages.dev/"><b>✦ SpaceSV AI News</b><small>Новости, публичные планы и обновления.</small></a>
+<a class="site" href="https://spacesv.lovable.app/"><b>🪐 SpaceSV Web App</b><small>Веб-версия приложения проекта.</small></a>
+<a class="site" href="https://github.com/seryojahm-art/SpaceSV"><b>⌘ SpaceSV на GitHub</b><small>Публичный репозиторий проекта.</small></a>
+</div>
+</section>
+</main>
+<footer>SpaceSV — независимый проект. Не связан с NASA, ESA или другими космическими агентствами.</footer>
+<script>
+const data={
+ru:{title:"История SpaceSV",lead:"От интереса к Вселенной — к независимому цифровому астрономическому проекту.",note:"Интерактивный гид рассказывает подготовленную историю проекта. Озвучивание использует голос устройства, если он доступен.",sites:"Официальные сайты и страницы SpaceSV",sitesLead:"Каждый адрес выполняет свою задачу в экосистеме проекта.",tell:"✦ Рассказать историю SpaceSV",chapters:[
+["1. С чего всё началось","SpaceSV вырос из искреннего интереса к астрономии и желания сделать исследование космоса более доступным. Идея проекта — не просто показывать красивые изображения Вселенной, а помогать людям находить небесные объекты, узнавать о них и постепенно расширять свои знания."],
+["2. Идея проекта","Постепенно интерес превратился в концепцию единой астрономической платформы. В центре SpaceSV — наблюдение неба, информация о звёздах и планетах, обучение, практические инструменты и понятная навигация между разделами."],
+["3. Приложение и обучение","В развитии SpaceSV особое место занимают карта неба, поиск небесных объектов, образовательные материалы и тесты. Развитие идёт поэтапно: отдельные идеи проходят проектирование, проверку и доработку. Не каждую описанную возможность следует считать уже выпущенной."],
+["4. Несколько языков","SpaceSV и его публичные материалы развиваются с учётом многоязычной аудитории. Русский, армянский и английский помогают рассказывать о проекте людям из разных стран и делать астрономию более открытой."],
+["5. Сайты проекта","У SpaceSV есть несколько публичных точек входа. Главный сайт представляет проект; SpaceSV AI News публикует объявления и новости; веб-приложение даёт отдельный доступ к интерфейсу; GitHub служит публичной страницей исходного проекта. Ссылки находятся ниже."],
+["6. Новости и прозрачность","Отдельный новостной центр нужен, чтобы отделять подтверждённые выпуски от будущих идей. Публичные новости должны объяснять, что изменилось, что находится в разработке и какие планы ещё не стали готовыми функциями."],
+["7. Куда движется SpaceSV","Долгосрочное направление — сделать SpaceSV полезной цифровой средой для любителей астрономии: от изучения неба и объектов до обучения и инструментов для наблюдений. Проект независимый и развивается постепенно, поэтому актуальный статус функций всегда стоит проверять в официальных объявлениях."]
+]},
+en:{title:"The story of SpaceSV",lead:"From curiosity about the Universe to an independent digital astronomy project.",note:"This interactive guide presents a prepared project history. Voice narration uses your device's speech service when available.",sites:"Official SpaceSV websites and pages",sitesLead:"Each address has its own role in the project's ecosystem.",tell:"✦ Tell the SpaceSV story",chapters:[
+["1. How it began","SpaceSV grew from a genuine interest in astronomy and a wish to make exploring space more accessible. The idea is not only to show beautiful views of the Universe, but also to help people find celestial objects, learn about them and build their knowledge."],
+["2. The project idea","That interest gradually became a concept for a connected astronomy platform. SpaceSV focuses on sky exploration, information about stars and planets, learning, practical tools and clear navigation between sections."],
+["3. The app and learning","The project's direction includes a sky map, celestial-object search, educational material and quizzes. Development happens in stages: ideas are designed, tested and refined. A described idea should not automatically be treated as a released feature."],
+["4. Multiple languages","SpaceSV's public materials are designed with a multilingual audience in mind. Russian, Armenian and English help introduce the project to people in different places and make astronomy more approachable."],
+["5. Project websites","SpaceSV has several public entry points. The main website introduces the project; SpaceSV AI News shares announcements; the web app offers a separate way to access its interface; and GitHub is the public project repository. Links are below."],
+["6. News and transparency","A dedicated news centre helps distinguish confirmed releases from future ideas. Public updates should explain what changed, what is being developed and which plans are not yet finished features."],
+["7. What comes next","The long-term direction is to make SpaceSV a useful digital environment for astronomy enthusiasts, from exploring the sky and celestial objects to learning and observation tools. It is an independent project developing step by step, so check official announcements for current feature status."]
+]},
+hy:{title:"SpaceSV-ի պատմությունը",lead:"Տիեզերքի հանդեպ հետաքրքրությունից դեպի անկախ թվային աստղագիտական նախագիծ։",note:"Այս ինտերակտիվ ուղեցույցը ներկայացնում է նախագծի նախապատրաստված պատմությունը։ Ձայնային ընթերցումը օգտագործում է սարքի ձայնային ծառայությունը, եթե այն հասանելի է։",sites:"SpaceSV-ի պաշտոնական կայքերն ու էջերը",sitesLead:"Յուրաքանչյուր հասցե իր դերն ունի նախագծի համակարգում։",tell:"✦ Պատմել SpaceSV-ի պատմությունը",chapters:[
+["1. Ինչպես սկսվեց","SpaceSV-ն ձևավորվեց աստղագիտության հանդեպ անկեղծ հետաքրքրությունից և տիեզերքի ուսումնասիրությունն ավելի հասանելի դարձնելու ցանկությունից։ Գաղափարը միայն գեղեցիկ պատկերներ ցույց տալը չէ, այլ նաև օգնել մարդկանց գտնել երկնային մարմիններ, ճանաչել դրանք և ընդլայնել գիտելիքները։"],
+["2. Նախագծի գաղափարը","Ժամանակի ընթացքում այդ հետաքրքրությունը դարձավ միասնական աստղագիտական հարթակի գաղափար։ SpaceSV-ի ուղղություններն են երկնքի ուսումնասիրությունը, աստղերի ու մոլորակների մասին տեղեկությունները, ուսուցումը և գործնական գործիքները։"],
+["3. Հավելված և ուսուցում","Նախագծի ուղղությունները ներառում են երկնքի քարտեզ, երկնային մարմինների որոնում, ուսումնական նյութեր և թեստեր։ Մշակումը կատարվում է փուլերով՝ գաղափարների նախագծում, ստուգում և կատարելագործում։ Նկարագրված գաղափարը պարտադիր չէ, որ արդեն թողարկված գործառույթ լինի։"],
+["4. Մի քանի լեզու","SpaceSV-ի հրապարակային նյութերը նախատեսված են բազմալեզու լսարանի համար։ Հայերենը, ռուսերենը և անգլերենը օգնում են նախագծի մասին պատմել տարբեր երկրների մարդկանց և աստղագիտությունն ավելի մատչելի դարձնել։"],
+["5. Նախագծի կայքերը","SpaceSV-ն ունի մի քանի հրապարակային հարթակ։ Հիմնական կայքը ներկայացնում է նախագիծը, SpaceSV AI News-ը հրապարակում է հայտարարություններ, վեբ հավելվածը տրամադրում է առանձին մուտք դեպի միջերես, իսկ GitHub-ը նախագծի հրապարակային պահոցն է։ Հղումները ստորև են։"],
+["6. Նորություններ և թափանցիկություն","Նորությունների կենտրոնը տարբերակում է հաստատված թողարկումները ապագա գաղափարներից։ Հայտարարությունները պետք է բացատրեն՝ ինչն է փոխվել, ինչն է մշակվում և որ ծրագրերը դեռ պատրաստ գործառույթներ չեն։"],
+["7. Ապագա ուղղությունը","Երկարաժամկետ նպատակն է SpaceSV-ն դարձնել աստղագիտությամբ հետաքրքրվողների համար օգտակար թվային միջավայր՝ երկնքի ուսումնասիրությունից մինչև ուսուցում և դիտումների գործիքներ։ Սա անկախ նախագիծ է, որը զարգանում է փուլերով, ուստի գործառույթների ներկա վիճակը պետք է ստուգել պաշտոնական հայտարարություններում։"]
+]}
+};
+let currentText="";
+function render(){const d=data[document.getElementById('lang').value];document.documentElement.lang=document.getElementById('lang').value;document.getElementById('pageTitle').textContent=d.title;document.getElementById('pageLead').textContent=d.lead;document.getElementById('assistantNote').textContent=d.note;document.getElementById('sitesTitle').textContent=d.sites;document.getElementById('sitesLead').textContent=d.sitesLead;document.getElementById('tell').textContent=d.tell;document.getElementById('story').innerHTML=d.chapters.map(c=>'<article class="chapter"><h2>'+c[0]+'</h2><p>'+c[1]+'</p></article>').join('');currentText=d.chapters.map(c=>c.join('. ')).join('. ');}
+document.getElementById('lang').addEventListener('change',()=>{speechSynthesis?.cancel();render();});
+document.getElementById('tell').addEventListener('click',()=>{render();document.getElementById('story').scrollIntoView({behavior:'smooth',block:'start'});});
+document.getElementById('speak').addEventListener('click',()=>{if(!('speechSynthesis'in window)){document.getElementById('assistantNote').textContent='Speech is not available in this browser.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(currentText);u.lang={ru:'ru-RU',hy:'hy-AM',en:'en-US'}[document.getElementById('lang').value];u.rate=.96;u.onstart=()=>document.getElementById('stop').disabled=false;u.onend=()=>document.getElementById('stop').disabled=true;speechSynthesis.speak(u);});
+document.getElementById('stop').addEventListener('click',()=>{speechSynthesis.cancel();document.getElementById('stop').disabled=true;});
+render();
+</script>
+</body></html>

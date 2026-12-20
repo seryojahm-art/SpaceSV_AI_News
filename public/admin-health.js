@@ -142,6 +142,7 @@ function ensureAnalyticsPanel() {
     <div id="siteAnalyticsContent" hidden>
       <div id="siteAnalyticsKpis" class="site-analytics-kpis"></div>
       <div class="site-analytics-section"><h3>По каждому сайту</h3><div id="siteAnalyticsSites" class="site-analytics-sites"></div></div>
+      <div class="site-analytics-section"><h3>Метрики Worker новостного центра</h3><div id="siteWorkerMetrics" class="site-analytics-sites"></div></div>
       <div class="site-analytics-section"><h3>Просмотры по дням</h3><div id="siteAnalyticsChart" class="site-analytics-chart"></div></div>
       <div class="site-analytics-section"><h3>Популярные страницы и источники</h3><div id="siteAnalyticsLists" class="site-analytics-lists"></div></div>
       <p id="siteAnalyticsNote" class="site-analytics-note"></p>
@@ -241,7 +242,9 @@ function renderAnalytics(data) {
   kpis.replaceChildren();
   const cards = [
     ['Просмотры страниц', data.summary?.pageViews || 0],
-    ['Переходы с других сайтов', data.summary?.externalEntries || 0]
+    ['Переходы с других сайтов', data.summary?.externalEntries || 0],
+    ['Worker-запросы новостного центра', data.workerMetrics?.available ? data.workerMetrics.requests : '—'],
+    ['Ошибки выполнения Worker', data.workerMetrics?.available ? data.workerMetrics.errors : '—']
   ];
   for (const [label, value] of cards) {
     const card = node('div', 'site-analytics-kpi');
@@ -260,6 +263,26 @@ function renderAnalytics(data) {
     card.append(link, node('b', '', formatNumber(site.pageViews)), node('span', '', site.host));
     card.append(node('span', '', `Внешние переходы: ${formatNumber(site.externalEntries)}`));
     sites.append(card);
+  }
+
+
+  const workerTarget = document.getElementById('siteWorkerMetrics');
+  if (workerTarget) {
+    workerTarget.replaceChildren();
+    const metrics = data.workerMetrics;
+    const card = node('div', 'site-analytics-site');
+    card.append(node('b', '', metrics?.available ? formatNumber(metrics.requests) : 'Нет данных'));
+    card.append(node('span', '', 'Вызовы Worker · spacesvai'));
+    if (metrics?.available) {
+      card.append(node('span', '', `Ошибки выполнения: ${formatNumber(metrics.errors)}`));
+      card.append(node('span', '', `Подзапросы: ${formatNumber(metrics.subrequests)}`));
+      card.append(node('span', '', `Период: ${metrics.period.start} — ${metrics.period.end}`));
+      if (metrics.note) card.append(node('span', '', metrics.note));
+    } else {
+      card.append(node('span', '', metrics?.reason || 'Источник не подключён.'));
+    }
+    workerTarget.append(card);
+    if (metrics?.available && metrics.statuses?.length) renderList(workerTarget, 'Статусы выполнения Worker', metrics.statuses);
   }
 
   const chart = document.getElementById('siteAnalyticsChart');
@@ -285,7 +308,7 @@ function renderAnalytics(data) {
   renderList(lists, 'Браузеры', data.browsers || []);
   renderList(lists, 'Операционные системы', data.systems || []);
   document.getElementById('siteAnalyticsNote').textContent =
-    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Cloudflare Web Analytics. Уникальные посетители не подсчитываются этим экраном; «переходы с других сайтов» — отдельный показатель Cloudflare, а не число уникальных людей.`;
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Просмотры и переходы — Cloudflare Web Analytics; Worker-запросы и runtime-ошибки — отдельная метрика Worker. Уникальные посетители, общий HTTP-трафик в байтах и HTTP 4xx/5xx здесь пока не представлены.`;
 }
 
 async function runAnalytics() {

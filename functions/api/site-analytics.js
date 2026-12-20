@@ -175,6 +175,9 @@ export async function onRequestPost({ request, env }) {
   const rangeDays = [7, 30, 90].includes(requestedRange) ? requestedRange : 7;
   const start = utcDate(rangeDays - 1);
   const end = utcDate(0);
+  const requestedSite = String(input.siteId || 'all');
+  const selectedSite = ['all', ...SITES.map(site => site.id)].includes(requestedSite) ? requestedSite : 'all';
+  const selectedHosts = new Set(SITES.filter(site => selectedSite === 'all' || site.id === selectedSite).map(site => site.host));
 
   try {
     const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
@@ -207,12 +210,12 @@ export async function onRequestPost({ request, env }) {
       workerMetrics = { available: false, reason: 'Метрики Worker недоступны: проверь права токена и доступность Workers Analytics.' };
     }
 
-    const byHost = (account.byHost || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost));
+    const byHost = (account.byHost || []).filter(row => selectedHosts.has(row.dimensions?.requestHost));
     const hostMap = new Map(byHost.map(row => [row.dimensions.requestHost, {
       pageViews: number(row.count),
       externalEntries: number(row.sum?.visits)
     }]));
-    const sites = SITES.map(site => ({
+    const sites = SITES.filter(site => selectedHosts.has(site.host)).map(site => ({
       id: site.id,
       name: site.name,
       host: site.host,
@@ -225,13 +228,14 @@ export async function onRequestPost({ request, env }) {
     for (const row of account.daily || []) {
       const host = row.dimensions?.requestHost;
       const date = row.dimensions?.date;
-      if (!ALLOWED_HOSTS.has(host) || !date) continue;
-      dailyMap.set(date, (dailyMap.get(date) || 0) + number(row.count));
+      if (!selectedHosts.has(host) || !date) continue;
+      const key = host + '|' + date;
+      dailyMap.set(key, (dailyMap.get(key) || 0) + number(row.count));
     }
-    const daily = [...dailyMap.entries()].map(([date, pageViews]) => ({ date, pageViews })).sort((a, b) => a.date.localeCompare(b.date));
+    const daily = [...dailyMap.entries()].map(([key, pageViews]) => { const [host, date] = key.split('|'); return { host, date, pageViews }; }).sort((a, b) => a.date.localeCompare(b.date));
 
     const topPages = (account.topPages || [])
-      .filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost))
+      .filter(row => selectedHosts.has(row.dimensions?.requestHost))
       .map(row => ({
         host: row.dimensions.requestHost,
         path: row.dimensions.requestPath || '/',
@@ -240,15 +244,16 @@ export async function onRequestPost({ request, env }) {
       .sort((a, b) => b.pageViews - a.pageViews)
       .slice(0, 10);
 
-    const referrers = sumBy((account.referrers || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.refererHost), row => row.dimensions.refererHost).slice(0, 8);
-    const countries = sumBy((account.countries || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.countryName), row => row.dimensions.countryName).slice(0, 8);
-    const devices = sumBy((account.devices || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.deviceType), row => row.dimensions.deviceType).slice(0, 6);
-    const browsers = sumBy((account.browsers || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.userAgentBrowser), row => row.dimensions.userAgentBrowser).slice(0, 8);
-    const systems = sumBy((account.systems || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost) && row.dimensions?.userAgentOs), row => row.dimensions.userAgentOs).slice(0, 8);
+    const referrers = sumBy((account.referrers || []).filter(row => selectedHosts.has(row.dimensions?.requestHost) && row.dimensions?.refererHost), row => row.dimensions.refererHost).slice(0, 8);
+    const countries = sumBy((account.countries || []).filter(row => selectedHosts.has(row.dimensions?.requestHost) && row.dimensions?.countryName), row => row.dimensions.countryName).slice(0, 8);
+    const devices = sumBy((account.devices || []).filter(row => selectedHosts.has(row.dimensions?.requestHost) && row.dimensions?.deviceType), row => row.dimensions.deviceType).slice(0, 6);
+    const browsers = sumBy((account.browsers || []).filter(row => selectedHosts.has(row.dimensions?.requestHost) && row.dimensions?.userAgentBrowser), row => row.dimensions.userAgentBrowser).slice(0, 8);
+    const systems = sumBy((account.systems || []).filter(row => selectedHosts.has(row.dimensions?.requestHost) && row.dimensions?.userAgentOs), row => row.dimensions.userAgentOs).slice(0, 8);
 
     return json({
       configured: true,
       rangeDays,
+      selectedSite,
       period: { start, end },
       summary: {
         pageViews: sites.reduce((total, site) => total + site.pageViews, 0),
@@ -264,7 +269,7 @@ export async function onRequestPost({ request, env }) {
       systems,
       workerMetrics,
       checkedAt: new Date().toISOString(),
-      note: 'Показываются агрегированные просмотры страниц. Уникальные посетители здесь не оцениваются; показатель «переходы извне» — входы с другого сайта по определению Cloudflare.'
+      note: 'Это данные Cloudflare Web Analytics только по выбранному домену. Уникальные посетители отдельно не рассчитываются; «внешние переходы» — визиты с другого сайта. Нативная статистика Lovable в этот источник не входит.'
     });
   } catch {
     return json({ configured: true, error: 'Не удалось связаться с Cloudflare Analytics API. Повтори запрос позже.' }, 502);

@@ -3,7 +3,7 @@ import { json, requireAdmin } from './_auth.js';
 const SITES = [
   { id: 'spacesv', name: 'SpaceSV — основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
   { id: 'lovable', name: 'SpaceSV — Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
-  { id: 'aiNews', name: 'SpaceSV — новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
+  { id: 'aiNews', name: 'SpaceSV — новостной центр', host: 'spacesvai.pages.dev', url: 'https://spacesvai.pages.dev/' }
 ];
 const ALLOWED_HOSTS = new Set(SITES.map(site => site.host));
 

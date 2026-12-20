@@ -206,3 +206,8 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .site-ai-status{font-size:9px;color:var(--muted);margin:10px 0 0}
 .site-ai-status.is-error{color:#ff9eac}
 @media(max-width:680px){.site-ai-assistant{padding:17px}.site-ai-compose{flex-direction:column}.site-ai-compose button{width:100%;min-height:46px}.site-ai-message{max-width:100%}.site-ai-suggestions{display:grid;grid-template-columns:1fr}.site-ai-suggestions button{width:100%;text-align:left}}
+
+/* Two image choices in the author workspace */
+.image-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.image-actions .full-button{width:100%;margin:0}
+@media(max-width:680px){.image-actions{grid-template-columns:1fr}}

@@ -133,6 +133,8 @@ function ensureAnalyticsPanel() {
     <div class="site-health-head">
       <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Агрегированные просмотры SpaceSV, Lovable и новостного центра.</p></div>
       <div class="site-analytics-toolbar">
+        <label for="siteAnalyticsSite">Сайт</label>
+        <select id="siteAnalyticsSite"><option value="all">Все сайты</option><option value="spacesv">SpaceSV — основной</option><option value="lovable">Lovable</option><option value="aiNews">Новостной центр</option></select>
         <label for="siteAnalyticsRange">Период</label>
         <select id="siteAnalyticsRange"><option value="7">7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select>
         <button id="siteAnalyticsRefresh" class="secondary-button" type="button">↻ Обновить</button>
@@ -151,6 +153,7 @@ function ensureAnalyticsPanel() {
   anchor.insertAdjacentElement('afterend', analyticsPanel);
   analyticsPanel.querySelector('#siteAnalyticsRefresh').addEventListener('click', runAnalytics);
   analyticsPanel.querySelector('#siteAnalyticsRange').addEventListener('change', runAnalytics);
+  analyticsPanel.querySelector('#siteAnalyticsSite').addEventListener('change', runAnalytics);
 }
 
 function formatNumber(value) {
@@ -298,9 +301,10 @@ function renderAnalytics(data) {
   const chart = document.getElementById('siteAnalyticsChart');
   chart.replaceChildren();
   const daily = data.daily || [];
-  const max = Math.max(1, ...daily.map(item => Number(item.pageViews) || 0));
+  const visibleDaily = daily.filter(item => !data.selectedSite || data.selectedSite === 'all' || item.host === (SITE_INFO.find(site => site.id === data.selectedSite)?.host));
+  const max = Math.max(1, ...visibleDaily.map(item => Number(item.pageViews) || 0));
   if (!daily.length) chart.append(node('p', 'site-analytics-empty', 'Пока нет просмотров за выбранный период.'));
-  for (const item of daily) {
+  for (const item of visibleDaily) {
     const wrap = node('div', 'site-analytics-bar-wrap');
     const bar = node('div', 'site-analytics-bar');
     bar.style.height = Math.max(3, Math.round((Number(item.pageViews) / max) * 104)) + 'px';
@@ -318,7 +322,7 @@ function renderAnalytics(data) {
   renderList(lists, 'Браузеры', data.browsers || []);
   renderList(lists, 'Операционные системы', data.systems || []);
   document.getElementById('siteAnalyticsNote').textContent =
-    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Просмотры и переходы — Cloudflare Web Analytics; Worker-запросы и runtime-ошибки — отдельная метрика Worker. Уникальные посетители, общий HTTP-трафик в байтах и HTTP 4xx/5xx здесь пока не представлены.`;
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник просмотров: Cloudflare Web Analytics. Уникальные посетители отдельно не измеряются; HTTP-трафик в байтах и HTTP 4xx/5xx не представлены. Для Lovable нативная аналитика платформы пока не подключена к этой панели.`;
 }
 
 async function runAnalytics() {
@@ -332,10 +336,11 @@ async function runAnalytics() {
     const token = await auth.currentUser.getIdToken();
     const selectedRange = Number(document.getElementById('siteAnalyticsRange')?.value);
     const rangeDays = [7, 30, 90].includes(selectedRange) ? selectedRange : 7;
+    const siteId = document.getElementById('siteAnalyticsSite')?.value || 'all';
     const response = await fetch('/api/site-analytics', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rangeDays })
+      body: JSON.stringify({ rangeDays, siteId })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Не удалось загрузить статистику.');

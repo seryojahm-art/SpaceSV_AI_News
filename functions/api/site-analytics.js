@@ -189,11 +189,22 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ query: QUERY, variables: { account: accountTag, start, end } })
     });
     if (!response.ok) {
-      return json({ configured: true, error: 'Cloudflare Analytics API отклонил запрос. Проверь права токена и Account Tag.' }, 502);
+      let detail = '';
+      try { const body = await response.json(); detail = (body.errors || []).map(item => item.message).filter(Boolean).join('; '); } catch {}
+      return json({
+        configured: true,
+        error: 'Cloudflare Analytics API отклонил запрос (HTTP ' + response.status + ').',
+        diagnostic: detail.slice(0, 500) || 'Проверь права токена Account Analytics:Read и Web Analytics:Read, а также Account Tag.'
+      }, 502);
     }
     const payload = await response.json();
     if (payload.errors?.length) {
-      return json({ configured: true, error: 'Cloudflare не вернул статистику. Проверь доступ к набору Web Analytics (RUM).' }, 502);
+      const detail = payload.errors.map(item => item.message || item.extensions?.code || 'GraphQL error').join('; ').slice(0, 500);
+      return json({
+        configured: true,
+        error: 'Cloudflare GraphQL отклонил запрос к Web Analytics.',
+        diagnostic: detail
+      }, 502);
     }
     const account = payload.data?.viewer?.accounts?.[0];
     if (!account) {
@@ -274,7 +285,11 @@ export async function onRequestPost({ request, env }) {
       checkedAt: new Date().toISOString(),
       note: 'Это данные Cloudflare Web Analytics только по выбранному домену. Уникальные посетители отдельно не рассчитываются; «визиты» — показатель посещений Cloudflare, не уникальные люди. Нативная статистика Lovable в этот источник не входит.'
     });
-  } catch {
-    return json({ configured: true, error: 'Не удалось связаться с Cloudflare Analytics API. Повтори запрос позже.' }, 502);
+  } catch (error) {
+    return json({
+      configured: true,
+      error: 'Не удалось получить статистику Cloudflare Analytics.',
+      diagnostic: String(error?.message || 'Неизвестная ошибка').slice(0, 300)
+    }, 502);
   }
 }

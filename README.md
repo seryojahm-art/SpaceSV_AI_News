@@ -11,9 +11,17 @@ Trilingual public news site for SpaceSV announcements, with a private author wor
 - AI image generation from the author's own headline and news text.
 - Nothing is published until the owner presses **Publish**.
 
+## Deploy on Cloudflare Pages
+
+The repository is connected to the Cloudflare Pages project `spacesvai`.
+Use repository root `/`, no build command, and output directory `public`. Cloudflare Pages automatically deploys the root `functions/` directory as Pages Functions.
+
+Public site: https://spacesvai.pages.dev/
+Owner workspace: https://spacesvai.pages.dev/admin.html
+
 ## Deploy on Cloudflare Workers
 
-This repository uses Cloudflare Workers with Static Assets. Connect the GitHub repository in Cloudflare Workers Builds with repository root `/`, no build command, and deploy command `npx wrangler deploy`.
+This repository also supports the existing Worker deployment with Static Assets. Connect the GitHub repository in Cloudflare Workers Builds with repository root `/`, no build command, and deploy command `npx wrangler deploy`. The Worker hostname remains available as a fallback.
 
 ## Firebase setup
 
@@ -40,7 +48,7 @@ The image provider must support the OpenAI-compatible `/images/generations` endp
 
 ## Owner workflow
 
-1. Open `https://spacesvai.seryojahm.workers.dev/admin.html`.
+1. Open the owner workspace at `/admin.html` on the active site.
 2. Sign in with the Firebase owner account.
 3. Enter your own headline and news text.
 4. Press **Create AI image** and review the preview.

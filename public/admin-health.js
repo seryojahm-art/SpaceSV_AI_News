@@ -11,7 +11,7 @@ let analyticsBusy = false;
 const SITE_INFO = [
   { id: 'spacesv', name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/' },
   { id: 'lovable', name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/' },
-  { id: 'aiNews', name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/' }
+  { id: 'aiNews', name: 'Новостной центр', host: 'spacesvai.pages.dev', url: 'https://spacesvai.pages.dev/' }
 ];
 
 function addAnalyticsStyles() {
@@ -76,7 +76,7 @@ function node(tag, className, text) {
 const PROJECT_LINKS = [
   { name: 'Основной сайт', host: 'spacesv.pages.dev', url: 'https://spacesv.pages.dev/', icon: '✦' },
   { name: 'Lovable', host: 'spacesv.lovable.app', url: 'https://spacesv.lovable.app/', icon: '◈' },
-  { name: 'Новостной центр', host: 'spacesvai.seryojahm.workers.dev', url: 'https://spacesvai.seryojahm.workers.dev/', icon: '✧' }
+  { name: 'Новостной центр', host: 'spacesvai.pages.dev', url: 'https://spacesvai.pages.dev/', icon: '✧' }
 ];
 
 function ensureProjectLinksPanel() {
@@ -131,7 +131,7 @@ function ensureAnalyticsPanel() {
   analyticsPanel.id = 'siteAnalyticsPanel';
   analyticsPanel.innerHTML = `
     <div class="site-health-head">
-      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Cloudflare Web Analytics по доменам. Данные платформы Lovable пока не импортируются.</p></div>
+      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Cloudflare Web Analytics: основной сайт и новый Pages-сайт. Для Lovable ещё требуется установить счётчик в самом проекте.</p></div>
       <div class="site-analytics-toolbar">
         <label for="siteAnalyticsSite">Сайт</label>
         <select id="siteAnalyticsSite"><option value="all">Все сайты</option><option value="spacesv">SpaceSV — основной</option><option value="lovable">Lovable</option><option value="aiNews">Новостной центр</option></select>

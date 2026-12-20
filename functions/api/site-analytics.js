@@ -211,7 +211,8 @@ export async function onRequestPost({ request, env }) {
 
     const workerStart = utcDate(Math.min(rangeDays, 30) - 1);
     const workerScripts = [
-      { id: 'aiNews', script: 'spacesvai' },
+      { id: 'aiNews', script: 'pages-worker--27266309-production' },
+      { id: 'aiNewsApi', script: 'spacesvai' },
       { id: 'spacesv', script: 'pages-worker--26664008-production' }
     ];
     const workerResults = await Promise.all(workerScripts.map(async item => {

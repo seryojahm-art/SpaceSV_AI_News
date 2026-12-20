@@ -253,7 +253,7 @@ function renderAnalytics(data) {
   content.hidden = false;
   const kpis = document.getElementById('siteAnalyticsKpis');
   kpis.replaceChildren();
-  const incomplete = Number(data.summary?.sitesWithoutData || 0) > 0;
+  const incomplete = (Array.isArray(data.summary?.sitesWithoutData) ? data.summary.sitesWithoutData.length : Number(data.summary?.sitesWithoutData || 0)) > 0;
   const cards = [
     [incomplete ? 'Просмотры страниц (частичные данные)' : 'Просмотры страниц', data.summary?.pageViews ?? 0],
     [incomplete ? 'Визиты Cloudflare (частичные данные)' : 'Визиты Cloudflare', data.summary?.visits ?? 0],
@@ -328,7 +328,7 @@ function renderAnalytics(data) {
   renderList(lists, 'Браузеры', data.browsers || []);
   renderList(lists, 'Операционные системы', data.systems || []);
   const withData = Number(data.summary?.sitesWithData || 0);
-  const withoutData = Number(data.summary?.sitesWithoutData || 0);
+  const withoutData = Array.isArray(data.summary?.sitesWithoutData) ? data.summary.sitesWithoutData.length : Number(data.summary?.sitesWithoutData || 0);
   document.getElementById('siteAnalyticsNote').textContent =
     `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. Данные получены для ${withData} из ${(data.sites || []).length} выбранных сайтов; итоговые суммы не включают домены без данных. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable не подключена: для неё показывается «Нет данных», а не фиктивный ноль. ${withoutData ? 'Часть сайтов пока не передаёт данные Cloudflare.' : ''}`;
 }

@@ -22,7 +22,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
         dimensions { requestHost }
       }
       daily: rumPageloadEventsAdaptiveGroups(
-        limit: 120
+        limit: 400
         filter: { date_geq: $start, date_leq: $end }
         orderBy: [date_ASC]
       ) {

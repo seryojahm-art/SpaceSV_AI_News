@@ -2,7 +2,7 @@ import { json } from './_auth.js';
 
 const SYSTEM = `Ты — публичный ИИ-помощник SpaceSV. Помогай с астрономией, космосом, использованием сайта и приложением SpaceSV. Отвечай на языке пользователя. Объясняй дружелюбно, понятно и по шагам. Не утверждай, что имеешь доступ к аккаунтам или можешь сам менять сайты. Не проси пароли, токены или секретные ключи. Не раскрывай внутренние адреса админки, UID и секреты проекта. Если не знаешь актуальный статус функции, честно скажи, что это нужно проверить. Для вопросов о космосе давай научно корректные объяснения и отмечай неопределённость.`;
 
-const ALLOWED = new Set(['https://spacesv.pages.dev', 'https://spacesvai.seryojahm.workers.dev']);
+const ALLOWED = new Set(['https://spacesv.pages.dev', 'https://spacesv.lovable.app', 'https://spacesvai.seryojahm.workers.dev']);
 const windows = new Map();
 
 function cors(origin) {

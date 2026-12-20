@@ -4,7 +4,7 @@ import { firebaseConfig, ADMIN_UID, firebaseConfigured } from '../../public/fire
 const TARGETS = [
   { id: 'spacesv', name: 'SpaceSV — основной сайт', url: 'https://spacesv.pages.dev/' },
   { id: 'lovable', name: 'SpaceSV — Lovable', url: 'https://spacesv.lovable.app/' },
-  { id: 'aiNews', name: 'SpaceSV — новостной центр', url: 'https://spacesvai.seryojahm.workers.dev/' }
+  { id: 'aiNews', name: 'SpaceSV — новостной центр', url: 'https://spacesvai.pages.dev/' }
 ];
 
 async function checkSite(site) {

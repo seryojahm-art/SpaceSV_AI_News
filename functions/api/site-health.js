@@ -1,4 +1,5 @@
 import { json, requireAdmin } from './_auth.js';
+import { firebaseConfig, ADMIN_UID, firebaseConfigured } from '../../public/firebase-config.js';
 
 const TARGETS = [
   { id: 'spacesv', name: 'SpaceSV — основной сайт', url: 'https://spacesv.pages.dev/' },
@@ -18,21 +19,10 @@ async function checkSite(site) {
       signal: controller.signal
     });
     try { await response.body?.cancel(); } catch {}
-    return {
-      id: site.id,
-      name: site.name,
-      url: site.url,
-      ok: response.ok,
-      status: response.status,
-      elapsedMs: Date.now() - started
-    };
+    return { id: site.id, name: site.name, url: site.url, ok: response.ok, status: response.status, elapsedMs: Date.now() - started };
   } catch (error) {
     return {
-      id: site.id,
-      name: site.name,
-      url: site.url,
-      ok: false,
-      status: null,
+      id: site.id, name: site.name, url: site.url, ok: false, status: null,
       elapsedMs: Date.now() - started,
       error: error?.name === 'AbortError' ? 'Превышено время ожидания' : 'Сайт не ответил'
     };
@@ -44,11 +34,7 @@ async function checkSite(site) {
 export async function onRequestPost({ request, env }) {
   const auth = await requireAdmin(request, env);
   if (!auth.ok) return auth.response;
-
   const sites = await Promise.all(TARGETS.map(checkSite));
-  return json({
-    checkedAt: new Date().toISOString(),
-    sites,
-    apiReady: Boolean(env?.FIREBASE_PROJECT_ID && env?.FIREBASE_API_KEY && env?.ADMIN_UID)
-  });
+  const apiReady = Boolean(firebaseConfigured && firebaseConfig.apiKey && firebaseConfig.projectId && ADMIN_UID);
+  return json({ checkedAt: new Date().toISOString(), sites, apiReady });
 }

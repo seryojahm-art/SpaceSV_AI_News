@@ -1,16 +1,23 @@
 import { json, requireAdmin } from './_auth.js';
+import { firebaseConfig, ADMIN_UID, firebaseConfigured } from '../../public/firebase-config.js';
 
-export async function onRequestGet({ env } = {}) {
-  const checks = {
-    projectId: Boolean(env?.FIREBASE_PROJECT_ID),
-    adminUid: Boolean(env?.ADMIN_UID),
-    apiKey: Boolean(env?.FIREBASE_API_KEY)
-  };
+export async function onRequestGet() {
+  // Match the same fallback configuration used by the real server-side token check.
+  const configured = Boolean(
+    firebaseConfigured &&
+    firebaseConfig.apiKey &&
+    firebaseConfig.projectId &&
+    ADMIN_UID
+  );
   return json({
     imageSearchReady: true,
     imageProvider: 'Wikimedia Commons',
-    adminVerificationConfigured: Object.values(checks).every(Boolean),
-    checks
+    adminVerificationConfigured: configured,
+    checks: {
+      projectId: Boolean(firebaseConfig.projectId),
+      adminUid: Boolean(ADMIN_UID),
+      apiKey: Boolean(firebaseConfig.apiKey)
+    }
   });
 }
 

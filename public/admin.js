@@ -56,6 +56,24 @@ $('imageButton').addEventListener('click',async()=>{
   message('generationMessage','Фото найдено. Теперь нажми «Опубликовать новость».');
  }catch(err){message('generationMessage',err.message,true);}finally{btn.disabled=false;}
 });
+$('generateImageButton').addEventListener('click',async()=>{
+ const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim();
+ if(!title||!body){message('generationMessage','Сначала введи заголовок и текст новости.',true);return;}
+ if(!currentUser){message('generationMessage','Сначала войди в аккаунт автора.',true);return;}
+ const btn=$('generateImageButton');btn.disabled=true;message('generationMessage','Создаём новую иллюстрацию…');
+ try{
+  const token=await currentUser.getIdToken();
+  const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({title,text:body})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось сгенерировать изображение.');
+  imageDataUrl=data.dataUrl||data.url;
+  if(!imageDataUrl)throw new Error('Сервис не вернул изображение.');
+  showImage(imageDataUrl);
+  $('imageAttribution').textContent='Изображение создано ИИ для этой публикации';
+  $('imageAttribution').removeAttribute('href');
+  $('publishButton').disabled=false;
+  message('generationMessage','Готово! Изображение создано. Можно опубликовать или сгенерировать другое.');
+ }catch(err){message('generationMessage',err.message,true);}finally{btn.disabled=false;}
+});
 $('imageUpload').addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(file.size>4*1024*1024){message('publishMessage','Максимальный размер исходного изображения — 4 МБ.',true);e.target.value='';return;}

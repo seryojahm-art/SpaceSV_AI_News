@@ -288,20 +288,22 @@ function renderAnalytics(data) {
   if (workerSection) workerSection.hidden = data.selectedSite !== 'all' && data.selectedSite !== 'aiNews';
   if (workerTarget && !workerSection?.hidden) {
     workerTarget.replaceChildren();
-    const metrics = data.workerMetrics;
-    const card = node('div', 'site-analytics-site');
-    card.append(node('b', '', metrics?.available ? formatNumber(metrics.requests) : 'Нет данных'));
-    card.append(node('span', '', 'Вызовы Worker · spacesvai'));
-    if (metrics?.available) {
-      card.append(node('span', '', `Ошибки выполнения: ${formatNumber(metrics.errors)}`));
-      card.append(node('span', '', `Подзапросы: ${formatNumber(metrics.subrequests)}`));
-      card.append(node('span', '', `Период: ${metrics.period.start} — ${metrics.period.end}`));
-      if (metrics.note) card.append(node('span', '', metrics.note));
-    } else {
-      card.append(node('span', '', metrics?.reason || 'Источник не подключён.'));
+    const allMetrics = data.workerMetricsBySite || { aiNews: data.workerMetrics };
+    const labels = { spacesv: 'Основной сайт · Pages', aiNews: 'Новостной центр · Worker' };
+    for (const [siteId, metrics] of Object.entries(allMetrics)) {
+      const card = node('div', 'site-analytics-site');
+      card.append(node('b', '', metrics?.available ? formatNumber(metrics.requests) : 'Нет данных'));
+      card.append(node('span', '', labels[siteId] || metrics?.scriptName || siteId));
+      if (metrics?.available) {
+        card.append(node('span', '', `Ошибки выполнения: ${formatNumber(metrics.errors)}`));
+        card.append(node('span', '', `Подзапросы: ${formatNumber(metrics.subrequests)}`));
+        card.append(node('span', '', `Период: ${metrics.period.start} — ${metrics.period.end}`));
+        if (metrics.note) card.append(node('span', '', metrics.note));
+      } else {
+        card.append(node('span', '', metrics?.reason || 'Источник не подключён.'));
+      }
+      workerTarget.append(card);
     }
-    workerTarget.append(card);
-    if (metrics?.available && metrics.statuses?.length) renderList(workerTarget, 'Статусы выполнения Worker', metrics.statuses);
   }
 
   const chart = document.getElementById('siteAnalyticsChart');
@@ -330,7 +332,7 @@ function renderAnalytics(data) {
   const withData = Number(data.summary?.sitesWithData || 0);
   const withoutData = Array.isArray(data.summary?.sitesWithoutData) ? data.summary.sitesWithoutData.length : Number(data.summary?.sitesWithoutData || 0);
   document.getElementById('siteAnalyticsNote').textContent =
-    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. Данные получены для ${withData} из ${(data.sites || []).length} выбранных сайтов; итоговые суммы не включают домены без данных. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable не подключена: для неё показывается «Нет данных», а не фиктивный ноль. ${withoutData ? 'Часть сайтов пока не передаёт данные Cloudflare.' : ''}`;
+    `Период: ${data.period?.start || '—'} — ${data.period?.end || '—'}. Источник: Cloudflare Web Analytics. Данные получены для ${withData} из ${(data.sites || []).length} выбранных сайтов; итоговые суммы не включают домены без данных. «Визиты» не равны уникальным людям. Уникальные посетители, HTTP-трафик и HTTP 4xx/5xx здесь не рассчитываются. Нативная статистика Lovable загружается отдельно из Lovable Analytics; Cloudflare не видит внутреннюю статистику этой платформы. ${withoutData ? 'Часть сайтов пока не передаёт данные Cloudflare.' : ''}`;
 }
 
 async function runAnalytics() {

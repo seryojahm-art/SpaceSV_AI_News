@@ -213,7 +213,7 @@ export async function onRequestPost({ request, env }) {
     const byHost = (account.byHost || []).filter(row => selectedHosts.has(row.dimensions?.requestHost));
     const hostMap = new Map(byHost.map(row => [row.dimensions.requestHost, {
       pageViews: number(row.count),
-      externalEntries: number(row.sum?.visits)
+      visits: number(row.sum?.visits)
     }]));
     const sites = SITES.filter(site => selectedHosts.has(site.host)).map(site => ({
       id: site.id,
@@ -221,7 +221,7 @@ export async function onRequestPost({ request, env }) {
       host: site.host,
       url: site.url,
       pageViews: hostMap.get(site.host)?.pageViews || 0,
-      externalEntries: hostMap.get(site.host)?.externalEntries || 0
+      visits: hostMap.get(site.host)?.visits || 0
     }));
 
     const dailyMap = new Map();
@@ -257,7 +257,7 @@ export async function onRequestPost({ request, env }) {
       period: { start, end },
       summary: {
         pageViews: sites.reduce((total, site) => total + site.pageViews, 0),
-        externalEntries: sites.reduce((total, site) => total + site.externalEntries, 0)
+        visits: sites.reduce((total, site) => total + site.visits, 0)
       },
       sites,
       daily,
@@ -269,7 +269,7 @@ export async function onRequestPost({ request, env }) {
       systems,
       workerMetrics,
       checkedAt: new Date().toISOString(),
-      note: 'Это данные Cloudflare Web Analytics только по выбранному домену. Уникальные посетители отдельно не рассчитываются; «внешние переходы» — визиты с другого сайта. Нативная статистика Lovable в этот источник не входит.'
+      note: 'Это данные Cloudflare Web Analytics только по выбранному домену. Уникальные посетители отдельно не рассчитываются; «визиты» — показатель посещений Cloudflare, не уникальные люди. Нативная статистика Lovable в этот источник не входит.'
     });
   } catch {
     return json({ configured: true, error: 'Не удалось связаться с Cloudflare Analytics API. Повтори запрос позже.' }, 502);

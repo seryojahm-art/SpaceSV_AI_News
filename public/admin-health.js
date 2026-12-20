@@ -246,7 +246,7 @@ function renderAnalytics(data) {
   }
   if (data.error) {
     content.hidden = true;
-    setAnalyticsMessage(data.error, true);
+    setAnalyticsMessage(data.error + (data.diagnostic ? '\n' + data.diagnostic : ''), true);
     return;
   }
   message.hidden = true;

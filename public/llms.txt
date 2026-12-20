@@ -3,8 +3,8 @@
 > SpaceSV is an independent astronomy project in development.
 
 - Main website: https://spacesv.pages.dev/
-- Public project updates: https://spacesvai.seryojahm.workers.dev/
-- Project overview: https://spacesvai.seryojahm.workers.dev/about.html
+- Public project updates: https://spacesvai.pages.dev/
+- Project overview: https://spacesvai.pages.dev/about.html
 - Main topic: astronomy, sky exploration and astronomy education.
 - The project aims to bring astronomical exploration tools, learning resources and public development updates together.
 - The SpaceSV AI News site is the public update center for project announcements.

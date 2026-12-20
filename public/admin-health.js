@@ -228,7 +228,17 @@ function renderAnalytics(data) {
   if (!content || !message) return;
   if (!data.configured) {
     content.hidden = true;
-    setAnalyticsMessage('Аналитика ещё не подключена. В Cloudflare Worker нужно добавить два серверных значения: CF_ANALYTICS_API_TOKEN и CF_ANALYTICS_ACCOUNT_TAG. Затем включить Cloudflare Web Analytics на каждом сайте и установить его beacon-код. После этого здесь появятся реальные данные; прошлая посещаемость задним числом не восстановится.');
+    const missing = Array.isArray(data.missing) ? data.missing : [];
+    if (missing.length) {
+      setAnalyticsMessage(
+        'Cloudflare Worker пока не видит следующие настройки: ' + missing.join(', ') +
+        '. Проверь, что значения сохранены именно в Worker spacesvai и опубликована новая версия Worker. Не отправляй сюда сами значения токена или Account ID.'
+      );
+    } else {
+      setAnalyticsMessage(
+        'Серверные настройки найдены не полностью. Обнови страницу панели и нажми «Обновить». Если сообщение останется, проверь настройки Worker spacesvai.'
+      );
+    }
     return;
   }
   if (data.error) {

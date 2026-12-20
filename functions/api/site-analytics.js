@@ -193,8 +193,7 @@ export async function onRequestPost({ request, env }) {
       try { const body = await response.json(); detail = (body.errors || []).map(item => item.message).filter(Boolean).join('; '); } catch {}
       return json({
         configured: true,
-        error: 'Cloudflare Analytics API отклонил запрос (HTTP ' + response.status + ').',
-        diagnostic: detail.slice(0, 500) || 'Проверь права токена Account Analytics:Read и Web Analytics:Read, а также Account Tag.'
+        error: 'Cloudflare Analytics API отклонил запрос (HTTP ' + response.status + '). ' + (detail.slice(0, 500) || 'Проверь права токена Account Analytics:Read и Web Analytics:Read, а также Account Tag.')
       }, 502);
     }
     const payload = await response.json();
@@ -202,8 +201,7 @@ export async function onRequestPost({ request, env }) {
       const detail = payload.errors.map(item => item.message || item.extensions?.code || 'GraphQL error').join('; ').slice(0, 500);
       return json({
         configured: true,
-        error: 'Cloudflare GraphQL отклонил запрос к Web Analytics.',
-        diagnostic: detail
+        error: 'Cloudflare GraphQL отклонил запрос к Web Analytics. ' + detail
       }, 502);
     }
     const account = payload.data?.viewer?.accounts?.[0];
@@ -288,8 +286,7 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     return json({
       configured: true,
-      error: 'Не удалось получить статистику Cloudflare Analytics.',
-      diagnostic: String(error?.message || 'Неизвестная ошибка').slice(0, 300)
+      error: 'Не удалось получить статистику Cloudflare Analytics. ' + String(error?.message || 'Неизвестная ошибка').slice(0, 300)
     }, 502);
   }
 }

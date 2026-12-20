@@ -113,7 +113,7 @@ async function fetchWorkerMetrics(token, accountTag, start, end, scriptName) {
   const payload = await response.json();
   if (payload.errors?.length) throw new Error('Workers Analytics GraphQL error');
   const rows = payload.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive;
-  if (!rows) throw new Error('Workers Analytics dataset unavailable');
+  if (!rows || rows.length === 0) throw new Error('Workers Analytics returned no invocation rows for script ' + scriptName + ' in the selected period');
   const totals = { requests: 0, errors: 0, subrequests: 0 };
   const statuses = new Map();
   for (const row of rows) {

@@ -26,6 +26,12 @@ async function addPublicAssistant(response, pathname) {
   if (!html.includes("space-assistant.js") && html.includes("</body>")) {
     html = html.replace("</body>", '<script defer src="/space-assistant.js"></script></body>');
   }
+  if (!html.includes("data-cf-beacon") && html.includes("</head>")) {
+    html = html.replace(
+      "</head>",
+      '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"b372baf432dd4ee4b743d0318cc7b610"}\'></script></head>'
+    );
+  }
 
   const headers = new Headers(response.headers);
   headers.delete("Content-Length");

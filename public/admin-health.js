@@ -24,7 +24,7 @@ function addAnalyticsStyles() {
     .site-links-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
     .site-links-head h2{font-size:17px;margin:0 0 5px;color:#f0f5ff}
     .site-links-head p{font-size:12px;color:#aaa6c7;margin:0;line-height:1.5}
-    .site-links-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .site-links-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .site-link-card{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid #343955;border-radius:14px;background:linear-gradient(145deg,#171d33,#111629);color:#f5f2ff;text-decoration:none;transition:transform .18s,border-color .18s}
     .site-link-card:hover{transform:translateY(-2px);border-color:#7e77c7}
     .site-link-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:rgba(130,117,241,.15);border:1px solid rgba(150,140,255,.24);color:#bdb3ff;font-size:16px}

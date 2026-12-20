@@ -80,6 +80,58 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
   }
 }`;
 
+
+async function fetchWorkerMetrics(token, accountTag, start, end) {
+  const query = `
+    query SpaceSVWorkerAnalytics($account: String!, $start: String!, $end: String!, $script: String!) {
+      viewer {
+        accounts(filter: { accountTag: $account }) {
+          workersInvocationsAdaptive(
+            limit: 1000
+            filter: { scriptName: $script, datetime_geq: $start, datetime_leq: $end }
+          ) {
+            sum { requests errors subrequests }
+            dimensions { datetime status scriptName }
+          }
+        }
+      }
+    }`;
+  const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query,
+      variables: {
+        account: accountTag,
+        start: new Date(start + 'T00:00:00.000Z').toISOString(),
+        end: new Date(end + 'T23:59:59.999Z').toISOString(),
+        script: 'spacesvai'
+      }
+    })
+  });
+  if (!response.ok) throw new Error('Workers Analytics HTTP ' + response.status);
+  const payload = await response.json();
+  if (payload.errors?.length) throw new Error('Workers Analytics GraphQL error');
+  const rows = payload.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive;
+  if (!rows) throw new Error('Workers Analytics dataset unavailable');
+  const totals = { requests: 0, errors: 0, subrequests: 0 };
+  const statuses = new Map();
+  for (const row of rows) {
+    totals.requests += number(row.sum?.requests);
+    totals.errors += number(row.sum?.errors);
+    totals.subrequests += number(row.sum?.subrequests);
+    const status = row.dimensions?.status || 'unknown';
+    statuses.set(status, (statuses.get(status) || 0) + number(row.sum?.requests));
+  }
+  return {
+    available: true,
+    scriptName: 'spacesvai',
+    period: { start, end },
+    ...totals,
+    statuses: [...statuses.entries()].map(([key, count]) => ({ key, count })).sort((x, y) => y.count - x.count)
+  };
+}
+
 function utcDate(daysAgo) {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
@@ -145,6 +197,16 @@ export async function onRequestPost({ request, env }) {
       return json({ configured: true, error: 'Cloudflare не нашёл аккаунт для указанного Account Tag.' }, 502);
     }
 
+    let workerMetrics = { available: false, reason: 'Workers Analytics не вернул данные для скрипта spacesvai.' };
+    try {
+      // Workers invocation analytics has a maximum one-month query window.
+      const workerStart = utcDate(Math.min(rangeDays, 30) - 1);
+      workerMetrics = await fetchWorkerMetrics(token, accountTag, workerStart, end);
+      if (rangeDays > 30) workerMetrics.note = 'Метрики Worker доступны за последние 30 дней, даже если выбран период 90 дней.';
+    } catch {
+      workerMetrics = { available: false, reason: 'Метрики Worker недоступны: проверь права токена и доступность Workers Analytics.' };
+    }
+
     const byHost = (account.byHost || []).filter(row => ALLOWED_HOSTS.has(row.dimensions?.requestHost));
     const hostMap = new Map(byHost.map(row => [row.dimensions.requestHost, {
       pageViews: number(row.count),
@@ -200,6 +262,7 @@ export async function onRequestPost({ request, env }) {
       devices,
       browsers,
       systems,
+      workerMetrics,
       checkedAt: new Date().toISOString(),
       note: 'Показываются агрегированные просмотры страниц. Уникальные посетители здесь не оцениваются; показатель «переходы извне» — входы с другого сайта по определению Cloudflare.'
     });

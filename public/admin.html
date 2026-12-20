@@ -43,7 +43,7 @@
           <form id="newsForm" class="stack-form">
             <label>Заголовок<input id="newsTitle" maxlength="140" required placeholder="Например: Новая карта звёзд в SpaceSV"></label>
             <label>Текст новости<textarea id="newsBody" rows="7" required maxlength="5000" placeholder="Напиши новость своими словами…"></textarea></label><button id="translateNewsButton" class="secondary-button full-button" type="button">✦ Подготовить RU / EN / HY с помощью ИИ</button><div id="translateMessage" class="form-message" role="status"></div><details class="translation-editor"><summary>Языковые версии публикации</summary><label>Заголовок · Русский<input id="titleRu" maxlength="140" placeholder="Русский заголовок"></label><label>Текст · Русский<textarea id="bodyRu" rows="5" maxlength="5000" placeholder="Русский текст"></textarea></label><label>Title · English<input id="titleEn" maxlength="140" placeholder="English title"></label><label>Body · English<textarea id="bodyEn" rows="5" maxlength="5000" placeholder="English text"></textarea></label><label>Վերնագիր · Հայերեն<input id="titleHy" maxlength="140" placeholder="Հայերեն վերնագիր"></label><label>Տեքստ · Հայերեն<textarea id="bodyHy" rows="5" maxlength="5000" placeholder="Հայերեն տեքստ"></textarea></label></details>
-            <button id="imageButton" class="primary-button full-button" type="button">Найти разрешённое фото <span>✦</span></button>
+            <div class="image-actions"><button id="imageButton" class="primary-button full-button" type="button">Найти разрешённое фото <span>✦</span></button><button id="generateImageButton" class="secondary-button full-button" type="button">✧ Сгенерировать изображение ИИ</button></div>
           </form>
           <div id="generationMessage" class="form-message" role="status"></div>
         </section>
@@ -59,8 +59,8 @@
       <div class="publish-dock"><div class="publish-dock-copy"><b>Готово к публикации?</b><span>Сначала найди фото с разрешённой лицензией, затем нажми «Опубликовать».</span><div id="publishMessage" class="form-message" role="status"></div></div><button id="publishButton" class="publish-button" type="button" disabled>Опубликовать новость <span>↗</span></button></div>
     </section>
   </main>
-  <script type="module" src="/admin.js?v=20261219-12"></script>
-  <script type="module" src="/admin-health.js?v=20261219-12"></script>
+  <script type="module" src="/admin.js?v=20261220-13"></script>
+  <script type="module" src="/admin-health.js?v=20261220-13"></script>
   <script defer src="/admin-workspace.js?v=20261219-19"></script>
   <script type="module" src="/admin-assistant.js?v=20261219-20"></script>
 </body>

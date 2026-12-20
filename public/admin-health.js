@@ -131,7 +131,7 @@ function ensureAnalyticsPanel() {
   analyticsPanel.id = 'siteAnalyticsPanel';
   analyticsPanel.innerHTML = `
     <div class="site-health-head">
-      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Cloudflare Web Analytics: основной сайт и новый Pages-сайт. Для Lovable ещё требуется установить счётчик в самом проекте.</p></div>
+      <div><div class="eyebrow">UNIFIED WEB ANALYTICS</div><h2>Статистика всех сайтов</h2><p class="muted">Cloudflare Web Analytics собирает данные нового Pages-сайта. Для Lovable нативная аналитика платформы существует отдельно; Cloudflare-счётчик в сам проект пока не установлен.</p></div>
       <div class="site-analytics-toolbar">
         <label for="siteAnalyticsSite">Сайт</label>
         <select id="siteAnalyticsSite"><option value="all">Все сайты</option><option value="spacesv">SpaceSV — основной</option><option value="lovable">Lovable</option><option value="aiNews">Новостной центр</option></select>
@@ -144,7 +144,7 @@ function ensureAnalyticsPanel() {
     <div id="siteAnalyticsContent" hidden>
       <div id="siteAnalyticsKpis" class="site-analytics-kpis"></div>
       <div class="site-analytics-section"><h3>По каждому сайту</h3><div id="siteAnalyticsSites" class="site-analytics-sites"></div></div>
-      <div class="site-analytics-section"><h3>Метрики Worker новостного центра</h3><div id="siteWorkerMetrics" class="site-analytics-sites"></div></div>
+      <div class="site-analytics-section"><h3>Запросы Pages и API</h3><div id="siteWorkerMetrics" class="site-analytics-sites"></div></div>
       <div class="site-analytics-section"><h3>Просмотры по дням</h3><div id="siteAnalyticsChart" class="site-analytics-chart"></div></div>
       <div class="site-analytics-section"><h3>Популярные страницы и источники</h3><div id="siteAnalyticsLists" class="site-analytics-lists"></div></div>
       <p id="siteAnalyticsNote" class="site-analytics-note"></p>
@@ -278,7 +278,7 @@ function renderAnalytics(data) {
     link.rel = 'noopener noreferrer';
     card.append(link, node('b', '', site.hasData ? formatNumber(site.pageViews) : 'Нет данных'));
     card.append(node('span', '', site.host));
-    card.append(node('span', '', site.hasData ? `Визиты Cloudflare: ${formatNumber(site.visits)}` : 'Cloudflare Web Analytics не передал данные для этого домена. Это не означает ноль реальных посетителей.'));
+    card.append(node('span', '', site.hasData ? `Визиты Cloudflare: ${formatNumber(site.visits)}` : (site.id === 'lovable' ? 'Счётчик Cloudflare ещё не установлен в приложении; встроенная аналитика Lovable работает отдельно.' : 'Cloudflare Web Analytics пока не передал данные. Это не означает ноль реальных посетителей.')));
     sites.append(card);
   }
 
@@ -289,8 +289,9 @@ function renderAnalytics(data) {
   if (workerTarget && !workerSection?.hidden) {
     workerTarget.replaceChildren();
     const allMetrics = data.workerMetricsBySite || { aiNews: data.workerMetrics };
-    const labels = { spacesv: 'Основной сайт · Pages', aiNews: 'Новостной центр · Worker' };
-    for (const [siteId, metrics] of Object.entries(allMetrics)) {
+    const labels = { spacesv: 'Основной сайт · Pages', aiNews: 'Новостной центр · Pages', aiNewsApi: 'API новостного центра · Worker' };
+    const visibleMetrics = Object.entries(allMetrics).filter(([siteId]) => data.selectedSite !== 'aiNews' || siteId === 'aiNews' || siteId === 'aiNewsApi');
+    for (const [siteId, metrics] of visibleMetrics) {
       const card = node('div', 'site-analytics-site');
       card.append(node('b', '', metrics?.available ? formatNumber(metrics.requests) : 'Нет данных'));
       card.append(node('span', '', labels[siteId] || metrics?.scriptName || siteId));
@@ -309,7 +310,10 @@ function renderAnalytics(data) {
   const chart = document.getElementById('siteAnalyticsChart');
   chart.replaceChildren();
   const daily = data.daily || [];
-  const visibleDaily = daily.filter(item => !data.selectedSite || data.selectedSite === 'all' || item.host === (SITE_INFO.find(site => site.id === data.selectedSite)?.host));
+  const filteredDaily = daily.filter(item => !data.selectedSite || data.selectedSite === 'all' || item.host === (SITE_INFO.find(site => site.id === data.selectedSite)?.host));
+  const dailyByDate = new Map();
+  for (const item of filteredDaily) dailyByDate.set(item.date, (dailyByDate.get(item.date) || 0) + (Number(item.pageViews) || 0));
+  const visibleDaily = [...dailyByDate.entries()].map(([date, pageViews]) => ({ date, pageViews })).sort((a, b) => a.date.localeCompare(b.date));
   const max = Math.max(1, ...visibleDaily.map(item => Number(item.pageViews) || 0));
   if (!visibleDaily.length) chart.append(node('p', 'site-analytics-empty', 'Нет данных просмотров для выбранного сайта за этот период.'));
   for (const item of visibleDaily) {

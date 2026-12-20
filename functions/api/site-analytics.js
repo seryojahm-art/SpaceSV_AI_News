@@ -81,7 +81,7 @@ query SpaceSVWebAnalytics($account: String!, $start: Date!, $end: Date!) {
 }`;
 
 
-async function fetchWorkerMetrics(token, accountTag, start, end) {
+async function fetchWorkerMetrics(token, accountTag, start, end, scriptName) {
   const query = `
     query SpaceSVWorkerAnalytics($account: String!, $start: String!, $end: String!, $script: String!) {
       viewer {
@@ -105,7 +105,7 @@ async function fetchWorkerMetrics(token, accountTag, start, end) {
         account: accountTag,
         start: new Date(start + 'T00:00:00.000Z').toISOString(),
         end: new Date(end + 'T23:59:59.999Z').toISOString(),
-        script: 'spacesvai'
+        script: scriptName
       }
     })
   });
@@ -125,7 +125,7 @@ async function fetchWorkerMetrics(token, accountTag, start, end) {
   }
   return {
     available: true,
-    scriptName: 'spacesvai',
+    scriptName,
     period: { start, end },
     ...totals,
     statuses: [...statuses.entries()].map(([key, count]) => ({ key, count })).sort((x, y) => y.count - x.count)
@@ -209,15 +209,22 @@ export async function onRequestPost({ request, env }) {
       return json({ configured: true, error: 'Cloudflare не нашёл аккаунт для указанного Account Tag.' }, 502);
     }
 
-    let workerMetrics = { available: false, reason: 'Workers Analytics не вернул данные для скрипта spacesvai.' };
-    try {
-      // Workers invocation analytics has a maximum one-month query window.
-      const workerStart = utcDate(Math.min(rangeDays, 30) - 1);
-      workerMetrics = await fetchWorkerMetrics(token, accountTag, workerStart, end);
-      if (rangeDays > 30) workerMetrics.note = 'Метрики Worker доступны за последние 30 дней, даже если выбран период 90 дней.';
-    } catch {
-      workerMetrics = { available: false, reason: 'Метрики Worker недоступны: проверь права токена и доступность Workers Analytics.' };
-    }
+    const workerStart = utcDate(Math.min(rangeDays, 30) - 1);
+    const workerScripts = [
+      { id: 'aiNews', script: 'spacesvai' },
+      { id: 'spacesv', script: 'pages-worker--26664008-production' }
+    ];
+    const workerResults = await Promise.all(workerScripts.map(async item => {
+      try {
+        const metrics = await fetchWorkerMetrics(token, accountTag, workerStart, end, item.script);
+        if (rangeDays > 30) metrics.note = 'Метрики Worker доступны за последние 30 дней, даже если выбран период 90 дней.';
+        return { id: item.id, ...metrics };
+      } catch (error) {
+        return { id: item.id, available: false, reason: String(error?.message || 'Workers Analytics недоступен').slice(0, 400) };
+      }
+    }));
+    const workerMetricsBySite = Object.fromEntries(workerResults.map(item => [item.id, item]));
+    const workerMetrics = workerMetricsBySite.aiNews;
 
     const byHost = (account.byHost || []).filter(row => selectedHosts.has(row.dimensions?.requestHost));
     const hostMap = new Map(byHost.map(row => [row.dimensions.requestHost, {
@@ -230,6 +237,9 @@ export async function onRequestPost({ request, env }) {
       host: site.host,
       url: site.url,
       hasData: hostMap.has(site.host),
+      requestsAvailable: !!workerMetricsBySite[site.id]?.available,
+      requests: workerMetricsBySite[site.id]?.available ? workerMetricsBySite[site.id].requests : null,
+      requestErrors: workerMetricsBySite[site.id]?.available ? workerMetricsBySite[site.id].errors : null,
       pageViews: hostMap.has(site.host) ? hostMap.get(site.host).pageViews : null,
       visits: hostMap.has(site.host) ? hostMap.get(site.host).visits : null
     }));
@@ -280,6 +290,7 @@ export async function onRequestPost({ request, env }) {
       browsers,
       systems,
       workerMetrics,
+      workerMetricsBySite,
       checkedAt: new Date().toISOString(),
       note: 'Это данные Cloudflare Web Analytics только по выбранному домену. Уникальные посетители отдельно не рассчитываются; «визиты» — показатель посещений Cloudflare, не уникальные люди. Нативная статистика Lovable в этот источник не входит.'
     });

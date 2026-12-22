@@ -1,4 +1,13 @@
 User-agent: *
+Allow: /
 Disallow: /admin.html
+
+# Allow discovery in ChatGPT Search; do not offer the site for foundation-model training.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin.html
+
+User-agent: GPTBot
+Disallow: /
 
 Sitemap: https://spacesvai.pages.dev/sitemap.xml

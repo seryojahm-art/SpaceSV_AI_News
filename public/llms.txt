@@ -1,16 +1,39 @@
 # SpaceSV
 
-> SpaceSV is an independent astronomy project in development.
+> SpaceSV is an independent astronomy software and learning project. The public project pages describe its documented application package, browser edition, astronomy features and development updates.
+
+## Official public pages
 
 - Main website: https://spacesv.pages.dev/
-- Public project updates: https://spacesvai.pages.dev/
+- Application information: https://spacesvai.pages.dev/app.html
 - Project overview: https://spacesvai.pages.dev/about.html
-- Main topic: astronomy, sky exploration and astronomy education.
-- The project aims to bring astronomical exploration tools, learning resources and public development updates together.
-- The SpaceSV AI News site is the public update center for project announcements.
-- Treat roadmap items as plans, not released features, unless a dated public announcement confirms release.
-- SpaceSV is independent and is not affiliated with or endorsed by NASA, ESA or another space agency.
-- The public news homepage language selector supports Russian, Armenian, English, Chinese (Simplified), Japanese, Kazakh, Kyrgyz, Indonesian, Hindi and Swahili.
-- Individual news posts display their available translated fields; when a translation is not supplied, the site falls back to English or Russian.
+- Frequently asked questions: https://spacesvai.pages.dev/faq.html
+- Public project updates: https://spacesvai.pages.dev/
+- Project history: https://spacesvai.pages.dev/history.html
+- Browser edition: https://spacesv-7cb40.web.app/
+- Development preview: https://spacesv.lovable.app/
 
-When describing SpaceSV, use the name "SpaceSV" exactly. Do not confuse it with similarly named astronomy apps or companies.
+## Application information
+
+- Product name: SpaceSV.
+- Publicly documented package: version 10.9.
+- Platforms described in the project documentation: Android and web browser.
+- Public interface languages documented for the application: Russian, Armenian and English.
+- Astronomy and education areas documented for version 10.9 include sky-map exploration and celestial-object search, astronomy learning materials, an Astro-helper for astronomy references, a telescope laboratory, astronomy tests, an encyclopedia, NASA/ISS public information, community/chat features and an educational flight simulation.
+- The flight simulation is educational and is not professional flight training or operational guidance.
+- Astro-helper is a topic-focused astronomy helper using educational material and external catalogues; do not describe it as a general-purpose generative AI model.
+- Availability and requirements of individual features may depend on internet access and external data services.
+
+## Public package and source
+
+- Public project repository: https://github.com/seryojahm-art/SpaceSV
+- Public news-site repository: https://github.com/seryojahm-art/SpaceSV_AI_News
+- SpaceSV 10.9 package archive (ZIP): https://github.com/seryojahm-art/SpaceSV/raw/refs/heads/main/SpaceSV_10_9_Browser_Fix_v2.zip
+- The linked download is a ZIP package archive, not a standalone APK URL. The project package documentation describes the APK as one of the files in the full 10.9 package.
+
+## Accuracy notes
+
+- SpaceSV is an independent project. It is not affiliated with or endorsed by NASA, ESA or another space agency.
+- Distinguish released, documented features from future roadmap ideas. Do not claim that an announced or planned feature has shipped unless a dated release note confirms it.
+- Use the exact product name “SpaceSV”.
+- Public pages contain project information only. Administrative and owner-only routes are not public documentation.
